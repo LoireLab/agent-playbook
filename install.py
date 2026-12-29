@@ -104,6 +104,10 @@ def main():
     selected = set(catalog if chosen == ["all"] else map(module, chosen))
     # Keep previously installed modules on the same release as their shared runtime.
     selected.update(module(k) for k in previous["modules"])
+    if "cv" in selected:
+        print("CV · Для измерений нужны NumPy и OpenCV. Для чтения видео нужны FFmpeg и ffprobe.")
+        print("Проверка после установки: python .agent-playbook/playbook.py cv doctor")
+        print("Инструкция: .agent-playbook/modules/cv.md. Зависимости не устанавливаются автоматически.")
     pending, conflicts, files = [], [], dict(previous["files"])
     names = list(release["shared"])
     for key in selected:

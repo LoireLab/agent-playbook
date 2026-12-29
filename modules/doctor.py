@@ -42,18 +42,19 @@ def main(args):
                    "Детали": sys.version.split()[0]})
     for tool, need, use in [("git", (2,30), "ветки и очередь"), ("node", (20,0), "сборка карточек"),
                             ("ffmpeg", (0,0), "видео"), ("PIL", None, "декодирование изображений"),
-                            ("psutil", None, "RSS")]:
+                            ("psutil", None, "RSS"), *([("cv2", None, "CV · OpenCV"), ("numpy", None, "CV · NumPy"),
+                             ("ffprobe", (0,0), "CV · метки видео")] if "cv" in modules else [])]:
         info, result = use, "OPTIONAL"
         if need is None:
             if importlib.util.find_spec(tool):
                 result = "OK"
         elif exe := shutil.which(tool):
             try:
-                line = subprocess.check_output([exe, "-version" if tool == "ffmpeg" else "--version"],
+                line = subprocess.check_output([exe, "-version" if tool in ("ffmpeg", "ffprobe") else "--version"],
                         stderr=subprocess.STDOUT, timeout=8, creationflags=CREATE).decode(errors="replace").splitlines()[0]
                 info = use + " · " + line[:100]
                 match = re.search(r"(\d+)\.(\d+)", line)
-                if tool == "ffmpeg" or match and tuple(map(int, match.groups())) >= need:
+                if tool in ("ffmpeg", "ffprobe") or match and tuple(map(int, match.groups())) >= need:
                     result = "OK"
                 else:
                     info += " · требуется %s.%s+" % need

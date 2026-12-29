@@ -1,12 +1,16 @@
 # Как я работаю с агентами
 
-**[Скачать интерактивное руководство](https://github.com/LoireLab/agent-playbook/releases/download/v3.0.0/agent-playbook.html)** · **[Скачать набор ZIP](https://github.com/LoireLab/agent-playbook/releases/download/v3.0.0/agent-playbook.zip)** · [Релиз v3.0.0](https://github.com/LoireLab/agent-playbook/releases/tag/v3.0.0)
+**[Скачать интерактивное руководство](https://github.com/LoireLab/agent-playbook/releases/download/v3.1.0/agent-playbook.html)** · **[Скачать набор ZIP](https://github.com/LoireLab/agent-playbook/releases/download/v3.1.0/agent-playbook.zip)** · [Релиз v3.1.0](https://github.com/LoireLab/agent-playbook/releases/tag/v3.1.0)
 
-Для знакомства достаточно HTML-файла. Сохраните его и откройте в браузере. Внутри есть девять интерактивных примеров, выбор модулей и полный ZIP. Всё работает офлайн.
+Для знакомства достаточно HTML-файла. Сохраните его и откройте в браузере. Внутри есть двенадцать интерактивных примеров, выбор модулей и полный ZIP. Всё работает офлайн.
 
 Когда агент пишет «готово», я хочу за минуту увидеть, **что изменилось и на каком примере это проверить**. Поэтому стараюсь передавать вместе с задачей один конкретный случай. Он же служит проверкой в конце.
 
-Внутри — 9 модулей, 48 навыков, 6 шаблонов, [мой порядок работы](METHOD.md), [два разбора из практики](CASES.md) и [упражнение на пять минут](PRACTICE.md). Подойдёт для кода, документов, аналитики и интерфейсов. Инструкции написаны в Markdown. Карточки и отчёты открываются в браузере без установки.
+Внутри — 10 модулей, 52 навыка, 6 шаблонов, [мой порядок работы](METHOD.md), [два разбора из практики](CASES.md) и [упражнение на пять минут](PRACTICE.md). Подойдёт для кода, документов, аналитики и интерфейсов. Инструкции написаны в Markdown. Карточки и отчёты открываются в браузере без установки.
+
+## Computer Vision
+
+В версии 3.1 появился независимый [модуль CV](modules/cv.md). Попробуйте [оптический поток](demo/cv-flow.html), [разницу RGBA](demo/cv-still.html) и [сравнение силуэтов](demo/cv-surface.html). Для своих замеров проверьте среду командой `python playbook.py cv doctor`. После установки зависимостей запустите `python playbook.py cv demo`. Модуль Visual работает и без OpenCV.
 
 ## Установка
 
@@ -110,6 +114,10 @@ python -X utf8 demo/queue_demo.py
 | Knowledge | Найти основание в коде и логах | [local-search](skills/local-search/SKILL.md) |
 | Dashboard | Оценить затраты на результат | [agent-efficiency](skills/agent-efficiency/SKILL.md) |
 | Installer | Проверить установку | [toolkit-doctor](skills/toolkit-doctor/SKILL.md) |
+| CV | Измерить движение и проверить гипотезу | [computer-vision](skills/computer-vision/SKILL.md) |
+| CV | Проверить плавность интерфейса | [cv-ui-timing](skills/cv-ui-timing/SKILL.md) |
+| CV | Проверить цикл и движение по точкам | [cv-animation](skills/cv-animation/SKILL.md) |
+| CV | Проверить изображения и поверхности | [cv-frame-diff](skills/cv-frame-diff/SKILL.md) |
 
 У каждого навыка есть собственный пример запроса. Для первой недели я бы взял [разбор задачи](skills/map-task/SKILL.md), [поиск причины сбоя](skills/trace-bug/SKILL.md) и [проверку результата](skills/replay-check/SKILL.md). Остальные удобно добавлять, когда такой случай действительно возникает.
 

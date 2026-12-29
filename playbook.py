@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 base = Path(__file__).resolve().parent
 tools = {"core": "core", "agents": "agents", "review": "review-deck/deck.mjs",
          "qa": "qa/qa.py", "lab": "lab", "visual": "visual", "perf": "performance",
-         "knowledge": "knowledge", "dashboard": "dashboard", "doctor": "doctor"}
+         "knowledge": "knowledge", "dashboard": "dashboard", "doctor": "doctor", "cv": "cv"}
 
 
 def main(args):

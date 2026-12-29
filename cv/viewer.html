@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computer Vision</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:26px clamp(12px,4vw,60px) 54px;max-width:1400px;color:#163832;background:#f9f8f2;font:16px/1.45 system-ui}
+header,nav,.row,footer{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+b.k{font:600 13px ui-monospace,monospace;letter-spacing:.08em;color:#206755}h1{font:normal clamp(32px,4.5vw,54px)/1.08 Georgia;letter-spacing:-.035em;margin:8px 0 12px}
+p{margin:10px 0;color:#446258;max-width:990px}button,select{padding:8px 13px;border:1px solid #b6ccc2;border-radius:9px;background:white;max-width:100%;font:inherit;font-size:14px;color:inherit;cursor:pointer}
+button:hover{border-color:#185847}button.active,.primary{background:#164d42;color:white}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #da6926;outline-offset:2px}
+nav{justify-content:flex-start;gap:7px;margin:14px 0}#frames{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0;min-width:0}img,canvas{display:block;max-width:100%;width:100%;border-radius:12px;cursor:zoom-in;background:repeating-conic-gradient(#e4e7e2 0 25%,white 0 50%) 0/20px 20px}
+figcaption{margin:0 0 7px;font-size:14px;font-weight:600}dialog{border:0;border-radius:12px;padding:10px;background:#173932;max-width:96vw;max-height:95vh}dialog::backdrop{background:#071a19d9}dialog img{width:auto;max-width:90vw;max-height:88vh;cursor:zoom-out;object-fit:contain}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr));gap:8px;margin:15px 0}#stats div,.panel{border-radius:12px;padding:14px;background:white;border:1px solid #dbe3dc}
+small{display:block;color:#4c6a60;font-size:13px}strong{font-weight:600;display:block;font-variant-numeric:tabular-nums;font-size:21px;overflow-wrap:anywhere}
+#legend,#tips{font-size:14px}#slider{flex:1;min-width:110px;accent-color:#125545}#bar{justify-content:flex-start;margin:14px 0}
+#position{font-weight:600;font-variant-numeric:tabular-nums}#plot{display:flex;gap:2px;overflow-x:auto;height:92px;align-items:end;margin:12px 0 4px;border-bottom:1px solid #809b8c}
+#plot button{flex:auto;min-width:7px;padding:0;height:100%;display:flex;align-items:end;border:0;border-radius:4px;background:#f0f4ef}
+#plot span{background:#478674;width:100%;border-radius:4px 4px 0 0}#plot .active span{background:#cf5727}#plot .active{box-shadow:inset 0 0 0 2px #d2582b}
+#plot button:hover{background:#d2e6d6}#plot button:focus-visible{outline-offset:-3px}
+#hints{margin:9px 0 0;max-height:135px;overflow:auto}#hints button{background:#ffefe3;color:#8c3617;border-color:#e7c6b3}
+label{font-size:14px}#readout{font:14px ui-monospace,monospace;color:#20564d}#caption{white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600;margin:14px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font-size:13px}
+footer{margin-top:20px;border-top:1px solid #d5ded7;padding-top:15px}footer small{max-width:780px}
+[hidden]{display:none!important}
+@media(max-width:650px){body{padding-top:16px}#frames{grid-template-columns:1fr;gap:8px}button,select{font-size:13px;padding:8px 9px}#stats{grid-template-columns:1fr 1fr}#stats div{padding:10px}strong{font-size:18px}#bar{gap:6px}#slider{order:5;flex-basis:100%}h1{margin-top:14px}}
+</style></head><body>
+<header><b class="k">AGENT PLAYBOOK / CV</b><button class="primary" id="download">Скачать JSON ↓</button></header>
+<h1 id="title"></h1><p id="caption"></p>
+<nav id="modes" aria-label="Вид сравнения"></nav>
+<div id="frames"><figure><figcaption id="left"></figcaption><img id="a" alt="Первый кадр сравнения"></figure>
+<figure><figcaption id="right"></figcaption><div style="position:relative"><img id="b" alt="Второй кадр сравнения"><canvas id="overlay" style="position:absolute;inset:0;background:none"></canvas></div></figure></div>
+<div id="bar" class="row"><button id="prev" aria-label="Предыдущий кадр">←</button><button id="next" aria-label="Следующий кадр">→</button>
+<button id="play">Пуск</button><input id="slider" type="range" min="0" aria-label="Кадр"><span id="position"></span></div>
+<p id="legend"></p>
+<div id="stats" aria-live="polite"></div>
+<div class="panel" id="panel">
+<div class="row"><select aria-label="Показатель" id="metric"></select><span id="readout"></span></div>
+<div id="plot"></div><nav id="hints"></nav></div>
+<p id="tips"></p>
+<details><summary>Данные измерения</summary><pre id="details"></pre></details>
+<footer><small id="meta"></small><small>Откройте кадр для увеличения</small></footer>
+<dialog><img alt="Увеличенный кадр"></dialog>
+<script type="application/json" id="measure">/*CV_DATA*/</script>
+<script>
+const $=id=>document.getElementById(id)
+const {data:d,media}=JSON.parse($('measure').textContent)
+const flow=d.kind==='flow',still=d.kind==='still'
+const title=flow?'Движение по кадрам':still?'Разница изображений':'Сравнение поверхностей'
+document.title=$('title').textContent=title
+const num=(v,n=3)=>typeof v==='number'?Number(v.toFixed(n)).toLocaleString('ru-RU',{maximumFractionDigits:n}):'—'
+const pair=v=>v?v.map(x=>num(x)).join(' / '):'—'
+const stat=(name,value)=>{const box=document.createElement('div'),key=document.createElement('small'),val=document.createElement('strong');key.textContent=name;val.textContent=value;box.append(key,val);$('stats').append(box)}
+const add=(root,label,action)=>{const b=document.createElement('button');b.textContent=label;b.onclick=action;$(root).append(b);return b}
+const dialog=document.querySelector('dialog'),can=$('overlay'),ctx=can.getContext('2d')
+const [w,h]=d.size;can.width=w;can.height=h
+$('meta').textContent='OpenCV '+d.opencv+' · '+w+' × '+h+(d.roi?' · ROI '+d.roi.join(' '):'')+(d.masked?' · с маской':'')
+for(const id of ['a','b'])$(id).onerror=()=>{$('tips').textContent='Нет кадров. Откройте вместе с папкой images или соберите отчёт с --embed.'}
+$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download=d.kind+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function zoom(src){dialog.querySelector('img').src=src;dialog.showModal()}
+$('a').onclick=()=>zoom($('a').src)
+can.onclick=()=>{if(!$('b').complete||!$('b').naturalWidth)return;const el=document.createElement('canvas');el.width=w;el.height=h;const c=el.getContext('2d');c.drawImage($('b'),0,0);c.drawImage(can,0,0);zoom(el.toDataURL())}
+dialog.onclick=()=>dialog.close()
+function show(a,b,l,r){$('a').src=a;$('b').src=b;$('left').textContent=l;$('right').textContent=r;ctx.clearRect(0,0,w,h)}
+function box(r,ink){if(!r)return;ctx.lineWidth=Math.max(1,w/500);ctx.strokeStyle=ink;ctx.strokeRect(...r.slice(0,4))}
+function line(a,b,color,weight=1){
+ ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()
+}
+let mode='',timer=null,i=0,seam=false,region=-1
+const byFrame=new Map((d.samples||[]).map(r=>[r.frame,r]))
+function stop(){clearTimeout(timer);timer=null;$('play').textContent='Пуск'}
+function go(n,isSeam=false){stop();i=n;seam=isSeam;render()}
+function choose(key){stop();mode=key;seam=false;render()}
+function tab(key,label){const b=add('modes',label,()=>choose(key));b.dataset.key=key;if(!mode)mode=key}
+function hint(label,n){add('hints',label,()=>go(n))}
+function metric(row){const k=$('metric').value;return k==='baseline_luma'?d.comparison.values[row.frame]:row[k]}
+function plot(){
+ $('plot').replaceChildren()
+ const values=d.times.map((_,n)=>metric(byFrame.get(n)||{frame:n}))
+ let max=0;for(const v of values)if(Number.isFinite(v))max=Math.max(max,Math.abs(v))
+ const describe=n=>'Кадр '+n+' · '+num(values[n],5)
+ values.forEach((v,n)=>{
+  const b=add('plot','',()=>go(n)),bar=document.createElement('span')
+  b.title=describe(n);b.setAttribute('aria-label',b.title);b.append(bar)
+  bar.style.height=Number.isFinite(v)?Math.max(3,100*Math.abs(v)/(max||1))+'%':'0'
+  b.onmouseenter=b.onfocus=()=>$('readout').textContent=b.title
+  b.onmouseleave=b.onblur=()=>updateCursor()
+ })
+ updateCursor()
+}
+function updateCursor(){
+ const b=$('plot').children[i];if(!b)return
+ $('plot').querySelector('.active')?.classList.remove('active');b.classList.add('active')
+ if(b.offsetLeft-$('plot').offsetLeft<$('plot').scrollLeft||b.offsetLeft-$('plot').offsetLeft+b.offsetWidth>$('plot').scrollLeft+$('plot').clientWidth)$('plot').scrollLeft=b.offsetLeft-$('plot').offsetLeft-$('plot').clientWidth/2
+ $('readout').textContent=seam?'Стык · отдельно от графика':b.title
+}
+function draw(r){
+ const unit=Math.max(1,w/500)
+ box(d.roi,'#77ffdd');box(d.background,'#9ac2ff')
+ for(const [a,b] of r.vectors){
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)
+  if(len<1)continue
+  const t=Math.min(.55,5*unit/len),ink='#ffe448'
+  line(a,b,ink,1.45*unit)
+  for(const z of [-.55,.55])line(b,[b[0]-t*(dx+z*dy),b[1]-t*(dy-z*dx)],ink,1.1*unit)
+ }
+ if(d.landmarks){
+  const points=d.landmarks[i]
+  for(const name of Object.keys(points)){
+   const pt=points[name];if(!pt)continue
+   for(let n=Math.max(r.shot+1,i-4);n<=i;n++){
+    const a=d.landmarks[n-1][name],b=d.landmarks[n][name]
+    if(a&&b)line(a,b,'#f274db',2.4*unit)
+   }
+   ctx.fillStyle='#fa78d5';ctx.beginPath();ctx.arc(pt[0],pt[1],4*unit,0,2*Math.PI);ctx.fill()
+  }
+ }
+}
+function motion(){
+ const r=seam?d.loop:byFrame.get(i),p=r?r.prev:i
+ const shot=d.cuts.filter(c=>c.frame<=i).at(-1)
+ $('slider').value=i;$('prev').disabled=i===0;$('next').disabled=i===d.frames-1
+ $('position').textContent=(seam?'Стык · ':'')+i+' / '+(d.frames-1)+' · '+num(d.times[i],4)+' с'
+ $('caption').textContent=shot.title+' · '+d.frames+' кадров · '+(d.fps?num(d.fps)+' кадр/с':'исходные метки времени')+(r?.flags.length?' · '+r.flags.join(' · '):'')
+ if(mode==='base'||mode==='heat'){
+  show(media[i].before,mode==='heat'?media[i].heat:media[i].current,'Эталон · '+i,mode==='heat'?'Разница яркости · 0–255':'Новый · '+i)
+ }else{
+  show(media[p].current,media[i].current,'Кадр '+p,'Кадр '+i+(mode==='flow'&&r?' · векторы':''))
+  if(mode==='flow'&&r)draw(r)
+ }
+ $('legend').textContent=mode==='flow'?'Жёлтые стрелки — экранное движение от 1 пикселя. Бирюзовая рамка — область замера, голубая — фон. Розовая линия — заданная траектория.':mode==='heat'?'Фиксированная шкала от чёрного до светлого. Сравните цвета в исходнике.':'Сверяйте одинаковую фазу и масштаб.'
+ if(r){
+  stat('Треки',String(r.tracks));stat('Сдвиг X / Y, px',pair(r.median_xy_px));stat('Остаток P90, px',num(r.residual_p90_px))
+  stat('Разница яркости',num(r.luma));stat('Опоры модели',r.fit?r.fit.inliers+' / '+r.fit.candidates:'— / '+r.candidates)
+  if(r.fit){stat('Поворот, °',num(r.fit.angle_deg,4));stat('Масштаб',num(r.fit.scale,5));stat('Центр X / Y, px',pair(r.fit.center_xy));stat('P90 модели, px',num(r.fit_px))}
+  if(r.progress!=null)stat('Пройдено, %',num(r.progress*100,2))
+  if(d.watch){stat(d.watch+' · px/с',num(r.speed));stat('Ускорение, px/с²',num(r.acceleration))}
+  if(seam)stat('Медиана внутри',num(r.typical_luma))
+ }else stat('Начало плана','Без пары')
+ if(d.comparison)stat('К эталону',num(d.comparison.values[i],4))
+ $('details').textContent=JSON.stringify({...(r||{frame:i}),vectors:undefined,peaks:d.peaks[shot.frame],max_world_delta:d.comparison?.max_world_delta},null,2)
+ updateCursor()
+}
+function staticReview(){
+ const heat=mode==='heat',pick=mode==='selection'
+ show(heat?media[1]:media[0],pick?media[3]:heat?media[2]:media[1],heat?'После':'До',pick?'Белым показана область проверки':heat?'Разница':'После')
+ if(still){
+  if(!pick&&region>=0)box(d.regions[region],'#ff9729')
+  stat('Пикселей изменено',num(d.changed));stat('Проверено',num(d.checked));stat('Доля, %',num(d.percent,6));stat('Максимум RGBA',num(d.peak))
+  stat('Областей',num(d.regions.length));stat('Допуск канала',num(d.tolerance))
+  if(d.passed!==null)stat('Порог '+d.limit+'%',d.passed?'PASS':'FAIL')
+  $('legend').textContent=region<0?'Выберите область, чтобы увидеть её границы.':'Область '+(region+1)+' · X, Y, ширина, высота, площадь в пикселях · '+d.regions[region].join(' / ')
+ }else{
+  stat('IoU',num(d.iou,6));stat('Пересечение, px',num(d.overlap));stat('Объединение, px',num(d.union))
+  stat('Контур P95, px',num(d.contour_px?.p95));stat('Контур, среднее',num(d.contour_px?.mean))
+  if('depth_delta' in d)stat('Глубина P95',num(d.depth_delta?.p95,6))
+  if('normal_deg' in d)stat('Нормали P95, °',num(d.normal_deg?.p95))
+  $('legend').textContent='На разнице серым показано пересечение, оранжевым — только исходный силуэт, зелёным — только новый.'
+ }
+ $('details').textContent=JSON.stringify(still?{...d,regions:d.regions.slice(0,100)}:d,null,2)
+}
+function render(){
+ $('stats').replaceChildren()
+ for(const b of $('modes').children){b.classList.toggle('active',b.dataset.key===mode);b.setAttribute('aria-pressed',b.dataset.key===mode)}
+ if(flow)motion();else staticReview()
+}
+if(flow){
+ tab('flow','Векторы');tab('pair','Соседние кадры')
+ if(d.comparison){tab('base','До и после');tab('heat','Карта разницы')}
+ $('slider').max=d.frames-1;$('slider').oninput=e=>go(+e.target.value)
+ $('prev').onclick=()=>go(Math.max(0,i-1));$('next').onclick=()=>go(Math.min(d.frames-1,i+1))
+ document.onkeydown=e=>{if(dialog.open||['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()}
+ $('play').onclick=()=>{
+  if(timer!==null){stop();return}
+  if(i===d.frames-1)i=0
+  seam=false;$('play').textContent='Пауза'
+  function tick(){render();if(i===d.frames-1){stop();return}
+   timer=setTimeout(()=>{i++;tick()},(d.times[i+1]-d.times[i])*1000)}
+  tick()
+ }
+ const options={luma:'Разница яркости',residual_p90_px:'Остаток P90, px',tracks:'Число треков',fit_px:'P90 после модели, px',progress:'Доля пути',speed:'Скорость точки, px/с',acceleration:'Ускорение точки, px/с²',baseline_luma:'Сравнение с эталоном'}
+ for(const [k,v] of Object.entries(options))if(d.samples.some(r=>r[k]!=null))$('metric').add(new Option(v,k))
+ $('metric').onchange=plot
+ for(const c of d.cuts)if(d.cuts.length>1)hint(c.title,c.frame)
+ for(const r of d.samples)for(const f of r.flags)hint(r.frame+' · '+f,r.frame)
+ if(d.loop)add('hints','Стык '+(d.frames-1)+' → 0',()=>{mode='flow';go(0,true)})
+ if(d.comparison)add('hints','Пик к эталону · '+d.comparison.peak_frame,()=>{mode='heat';go(d.comparison.peak_frame)})
+ $('tips').textContent='Выберите столбец или двигайтесь стрелками. Высота показывает модуль значения. Пробел означает отсутствие измерения. Пики требуют просмотра соседних кадров. Изменение общего движения не доказывает движение камеры.'
+ i=d.samples[0].frame;plot()
+}else{
+ $('bar').hidden=true;$('plot').hidden=true;$('readout').hidden=true
+ tab('pair','До и после');tab('heat','Карта разницы');tab('selection','Область проверки')
+ $('caption').textContent=still?'Максимальная разница по четырём каналам RGBA. На карте показаны превышения допуска.':'Силуэты в одной проекции. Глубина и нормали сравниваются в общей видимой области.'
+ $('tips').textContent=still?'Сверьте изменения с ожидаемым результатом. Все прямоугольники и их площади есть в JSON.':'Проверьте несколько видов, включая контрольный ракурс. Разница силуэтов зависит от позы, маски и камеры.'
+ $('panel').hidden=!still||!d.regions.length
+ if(still){
+  $('metric').setAttribute('aria-label','Область изменения')
+  $('metric').add(new Option('Все области','-1'))
+  d.regions.slice(0,500).forEach((r,n)=>$('metric').add(new Option('№ '+(n+1)+' · '+r[4]+' px · ('+r[0]+', '+r[1]+')',n)))
+  $('metric').onchange=e=>{region=Number(e.target.value);choose('heat')}
+  if(d.regions.length>500)$('tips').textContent+=' В списке показаны 500 крупнейших областей.'
+ }
+}
+render()
+</script></body></html>
