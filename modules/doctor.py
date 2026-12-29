@@ -63,7 +63,7 @@ def main(args):
         checks.append({"Файл": tool, "Статус": result, "Детали": info})
     for mod, tool, purpose in [
             ("blender", "blender", "Съёмка GLB, можно задать --exe"),
-            ("automation","playwright","Только для браузерных проверок, нужен также Chromium"),
+            ("automation","playwright","Для проверки страницы нужен также Chromium или --channel chrome / msedge"),
             ("director","ffprobe","Длительность записи"), ("sound","ffprobe","Параметры аудио"),
             ("audio","ffprobe","Параметры экспорта")]:
         if mod in modules:

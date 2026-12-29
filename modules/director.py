@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 import subprocess as sp
-from .common import output, save, read, dump, locked, require, argv, CREATE
+from .common import worker_output, save, read, dump, worker_slot, require, argv, CREATE
 
 
 def duration(file):
@@ -26,8 +26,8 @@ def main(args):
     mode.add_argument("--capture",nargs=argparse.REMAINDER,help="Trusted command with {output} as a file argument")
     a = p.parse_args(args)
     require(math.isfinite(a.start) and a.start>=0 and 0<a.seconds<=600 and 1<=a.shots<=48,"Проверьте интервал")
-    out = output("director")
-    with locked():
+    out = worker_output("director")
+    with worker_slot():
         if a.capture is not None:
             require("{output}" in a.capture,"Передайте {output} отдельным аргументом")
             a.video = out/"recording.mp4"

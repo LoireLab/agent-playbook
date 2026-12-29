@@ -5,7 +5,7 @@ from pathlib import Path
 import hashlib
 import re
 import subprocess
-from .common import BASE, CREATE, read, save, load, output, report, locked, require, dump
+from .common import BASE, CREATE, read, save, load, output, report, worker_slot, require, dump, worker_output
 
 TYPES={".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",
        ".mp4":"video/mp4",".webm":"video/webm"}
@@ -109,10 +109,10 @@ def ui(a):
 
 def motion(a):
     require(0<a.fps<=60 and 0<a.seconds<=120 and a.fps*a.seconds<=900,"Use 1–900 samples, at most 60 fps")
-    folder=output("motion")
+    folder=worker_output("motion")
     source=Path(a.video).resolve(strict=True)
     require(source.suffix.lower() in {".mp4",".webm",".mov",".avi",".mkv"},"Use a local video")
-    with locked():
+    with worker_slot():
         raw=subprocess.check_output(["ffmpeg","-nostdin","-v","error","-i",str(source),"-t",str(a.seconds),
             "-vf",f"fps={a.fps},scale=96:54:flags=area,format=gray","-f","rawvideo","pipe:1"],
             creationflags=CREATE,timeout=120)

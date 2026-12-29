@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 import json
 import os
 import subprocess
@@ -55,6 +56,24 @@ def output(name):
     require(directory.resolve() == directory, "Redirected output")
     directory.mkdir(parents=True)
     return directory
+
+
+def worker_folder():
+    # Only leaf tools can share a slot with the QA or matrix worker that invoked them.
+    value = os.environ.get("PB_WORKER_OUT")
+    if not value or value not in (os.environ.get("QA_OUT"), os.environ.get("PB_OUT")):
+        return None
+    folder = Path(value)
+    require(folder.resolve() == folder and folder.is_dir(), "Invalid worker output")
+    return folder
+
+
+def worker_slot():
+    return nullcontext() if worker_folder() else locked()
+
+
+def worker_output(name):
+    return worker_folder() or output(name)
 
 
 def argv(cmd):

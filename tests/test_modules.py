@@ -99,6 +99,29 @@ class Modules(unittest.TestCase):
         self.assertEqual(cases,["a","b"])
         self.assertIn("совместимость",rows[0]["risks"])
 
+    def test_browser_not_installed(self):
+        with patch.dict(sys.modules,{"playwright.sync_api":None}), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(main(["automation","ui","sample.html",str(ROOT/"examples/ui-qa.json")]),2)
+        result = common.load(next(self.base.rglob("results.json")))
+        self.assertEqual(result["rows"][0]["status"],"BLOCKED")
+
+    def test_nested_qa_slot_and_artifacts(self):
+        cli = [sys.executable,str(ROOT/"playbook.py")]
+        checks = {
+            "guard":dict(cmd=cli+["automation","build","--cmd",sys.executable,"-c","import sys; print('READY'); print('NOTE',file=sys.stderr)"],expect="READY"),
+            "find":dict(cmd=cli+["ai","find","Выгрузка",str(ROOT/"examples/search.md")],
+                        artifacts=["results.json","report.html"])
+        }
+        common.save("qa.json",dict(project="nested",quick=list(checks),full=list(checks),cases=checks))
+        subprocess.run(cli+["qa","run","full"],check=True,capture_output=True,timeout=25)
+        run = common.load(next(self.base.glob(".qa/runs/*/run.json")))
+        self.assertEqual([row["status"] for row in run["results"]],["PASS","PASS"])
+        self.assertIn("NOTE",common.read(next(self.base.glob(".qa/runs/*/1-guard/output.log"))))
+        with common.locked():
+            other = subprocess.run(checks["guard"]["cmd"],capture_output=True,timeout=10)
+            self.assertNotEqual(other.returncode,0)
+            self.assertNotIn(b"READY",other.stdout)
+
     def test_sync_guard(self):
         dest = self.base/"project"
         dest.mkdir()

@@ -4,7 +4,7 @@ import hashlib
 import math
 from pathlib import Path
 import subprocess as sp
-from .common import locked, BASE, output, report, require, load, save, CREATE
+from .common import worker_slot, BASE, worker_output, report, require, load, save, CREATE
 
 
 def main(args):
@@ -34,10 +34,10 @@ def main(args):
         require(load(a.before/"capture.json")==cfg,"Не совпадают параметры съёмки")
         require((BASE/"cv/compare.py").is_file(),"Для --before установите модуль CV")
         from cv.compare import surface
-    out = output("blender")
+    out = worker_output("blender")
     save(out/"capture.json",cfg)
     links, seen, problems = [], set(), 0
-    with locked():
+    with worker_slot():
         with (out/"capture.log").open("wb") as log:
             print("Blender ·",out/"capture.log",flush=True)
             sp.run([a.exe,"--background","--factory-startup","--disable-autoexec","--threads","1",

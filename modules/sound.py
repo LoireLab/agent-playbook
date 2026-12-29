@@ -5,7 +5,7 @@ import math
 import shutil
 from pathlib import Path
 from .audio_lib import measure
-from .common import locked, output, report, save, require, load, read
+from .common import worker_slot, worker_output, report, save, require, load, read
 
 
 def main(args):
@@ -16,9 +16,9 @@ def main(args):
     p.add_argument("--silence-db", type=float, default=-60)
     p.add_argument("--cues", type=Path, help="JSON list of expected and observed events")
     a = p.parse_args(args)
-    folder = output("sound")
+    folder = worker_output("sound")
     rows, players = [], []
-    with locked():
+    with worker_slot():
         for i, f in enumerate(a.files):
             rows.append(measure(f, silence_db=a.silence_db))
             if a.mono and rows[-1]["channels"] == 2:

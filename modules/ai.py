@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sqlite3
 from urllib.parse import urlsplit
-from .common import load, read, require, output, report, dump, save, locked
+from .common import load, read, require, worker_output, report, dump, save, worker_slot
 
 EXT = set(".py .js .ts .jsx .tsx .mjs .cjs .rs .go .c .cpp .cs .h .java .kt .swift .rb .php .gd .md .txt .html .css .lua .sql".split())
 
@@ -142,15 +142,15 @@ def main(args):
     m.add_argument("start",type=int)
     m.add_argument("end",type=int)
     a = p.parse_args(args)
-    out = output("ai")
-    cache = out.parents[1]/"local-search"
+    out = worker_output("ai")
+    cache = Path.cwd()/".qa"/"local-search"
     require(cache.resolve()==cache,"Перенаправление кеша")
-    cache.mkdir(exist_ok=True)
+    cache.mkdir(parents=True,exist_ok=True)
     journal = cache/"misses.json"
     require(journal.resolve()==journal,"Перенаправление журнала")
     if a.op in ("find","route","eval"):
         require((cache/"vectors.sqlite").resolve()==cache/"vectors.sqlite","Перенаправление кеша")
-    with locked():
+    with worker_slot():
         if a.op=="digest":
             lines = read(a.log).splitlines()
             require(a.context>=0,"Проверьте размер контекста")

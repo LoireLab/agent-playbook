@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import subprocess as sp
 import sys
-from .common import BASE, git, load, output, require, report, locked, argv, CREATE
+from .common import BASE, git, load, output, require, report, worker_slot, argv, CREATE, worker_output
 
 
 def risk(base=None, rules=None):
@@ -65,14 +65,21 @@ def guidance(runs):
     return rows
 
 
-def browser(page_file, plan, out):
-    from playwright.sync_api import sync_playwright, Error
+def browser(page_file, plan, out, channel=None):
+    try:
+        from playwright.sync_api import sync_playwright, Error
+    except ImportError:
+        return [dict(step=0,status="BLOCKED",error="Установите Playwright в текущую среду Python")]
     rows = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
-        context = browser.new_context(offline=True,accept_downloads=True)
+        try:
+            browser = pw.chromium.launch(headless=True,channel=channel)
+        except Error as exc:
+            return [dict(step=0,status="BLOCKED",error=str(exc).splitlines()[0],
+                         next="Проверьте выбранный браузер. Для Chromium выполните python -m playwright install chromium")]
         errors = []
         try:
+            context = browser.new_context(offline=True,accept_downloads=True)
             page = context.new_page()
             page.on("pageerror",lambda err:errors.append(str(err)))
             page.set_default_timeout(6000)
@@ -129,13 +136,14 @@ def main(args):
     u = sub.add_parser("ui")
     u.add_argument("page",type=Path)
     u.add_argument("plan")
+    u.add_argument("--channel",choices=("chrome","msedge"),help="Использовать установленный браузер")
     a = p.parse_args(args)
     if a.op=="build":
-        with locked():
+        with worker_slot():
             if a.busy_file and a.busy_file.exists():
                 print("Ресурс занят. Проверьте владельца маркера.")
                 return 2
-            return sp.call(argv(a.cmd),creationflags=CREATE)
+            return sp.call(argv(a.cmd),stdout=sys.stdout,stderr=sys.stderr,creationflags=CREATE)
     if a.op=="session":
         info = git("status","--branch","--porcelain=v2","--untracked-files=no")
         print("\n".join(x for x in info.splitlines() if x.startswith("# branch.")))
@@ -149,7 +157,7 @@ def main(args):
         for warning in warnings:
             print(warning)
         return int(bool(warnings))
-    folder = output(a.op)
+    folder = worker_output(a.op) if a.op=="ui" else output(a.op)
     if a.op=="risk":
         rows, checks = risk(a.base,load(a.rules))
         summary = "Рекомендованы проверки " + (", ".join(checks) or "—")
@@ -157,11 +165,15 @@ def main(args):
         report(folder,"Риск изменений",rows,summary)
         if a.run:
             require(checks and (BASE/"qa/qa.py").exists(),"Нужны выбранные проверки и модуль QA")
-            return sp.call([sys.executable,str(BASE/"playbook.py"),"qa","run",*checks],creationflags=CREATE)
+            return sp.call([sys.executable,str(BASE/"playbook.py"),"qa","run",*checks],
+                           stdout=sys.stdout,stderr=sys.stderr,creationflags=CREATE)
     if a.op=="guide":
         report(folder,"Дальнейшие проверки",guidance(a.runs),"Порядок от старого запуска к новому. Сравните версии и условия.")
     if a.op=="ui":
-        with locked():
-            rows = browser(a.page,load(a.plan),folder)
+        with worker_slot():
+            rows = browser(a.page,load(a.plan),folder,a.channel)
         report(folder,"Проверка страницы",rows)
+        if any(r["status"]=="BLOCKED" for r in rows):
+            print(rows[0]["error"],file=sys.stderr)
+            return 2
         return int(not rows or any(r["status"]!="OK" for r in rows))

@@ -143,7 +143,7 @@ def exclusive():
 
 
 def execute(cmd, cwd, folder, timeout):
-    env = dict(os.environ, QA_OUT=str(folder), PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
+    env = dict(os.environ, QA_OUT=str(folder), PB_WORKER_OUT=str(folder), PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
     with (folder / "output.log").open("wb") as log:
         process = subprocess.Popen(cmd, cwd=cwd, stdout=log, stderr=subprocess.STDOUT,
                                    stdin=subprocess.DEVNULL, env=env, creationflags=CREATE,

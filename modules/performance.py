@@ -40,7 +40,7 @@ def client(c, base, case, role, iteration, index, cancel):
     profile.mkdir()
     context = {"params":case, "role":role, "iteration":iteration,"group":base.name}
     save(directory/"input.json",context)
-    env = dict(os.environ, PB_INPUT=str(directory/"input.json"), PB_OUT=str(directory),
+    env = dict(os.environ, PB_INPUT=str(directory/"input.json"), PB_OUT=str(directory), PB_WORKER_OUT=str(directory),
                PB_PROFILE=str(profile), PB_GROUP=str(base), PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
     start = last = notice = time.monotonic()
     size = 0

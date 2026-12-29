@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 import subprocess as sp
 from .audio_lib import measure
-from .common import output, locked, report, require, CREATE
+from .common import worker_output, worker_slot, report, require, CREATE
 
 
 def main(args):
@@ -18,8 +18,8 @@ def main(args):
     p.add_argument("--max-true-peak", type=float)
     a = p.parse_args(args)
     require(a.rate is None or a.export and a.rate>0, "--rate используется с --export")
-    out = output("audio")
-    with locked():
+    out = worker_output("audio")
+    with worker_slot():
         rows = [measure(a.source)]
         if a.export:
             a.compare = out/("delivery."+a.export)

@@ -36,3 +36,38 @@ python .agent-playbook/playbook.py qa queue tick
 ## Связанные проверки
 
 Модуль Automation анализирует содержимое изменений через risk, предлагает следующие шаги по run.json и проверяет интерактивные страницы. Workspace запускает один набор последовательно в нескольких проектах.
+
+## Запуск инструментов внутри проверки
+
+Если вы выбрали также AI, вот минимальный qa.json для отдельного проекта. В существующем проекте перенесите только нужный сценарий и добавьте search в список full. Для распакованного набора уберите из команды обе части .agent-playbook/.
+
+```json
+{
+  "project": "Пример поиска",
+  "quick": [
+    "search"
+  ],
+  "full": [
+    "search"
+  ],
+  "cases": {
+    "search": {
+      "cmd": [
+        "{python}",
+        ".agent-playbook/playbook.py",
+        "ai",
+        "find",
+        "Выгрузка",
+        ".agent-playbook/examples/search.md"
+      ],
+      "expect": "docs/export.md",
+      "artifacts": [
+        "results.json",
+        "report.html"
+      ]
+    }
+  }
+}
+```
+
+Выполните `python .agent-playbook/playbook.py qa run search`. Откройте отчёт сценария и проверьте содержимое артефактов. Вызванные через QA команды AI, Sound, Audio, Blender, Director, Visual motion и Automation ui используют уже выделенный слот и папку результата. Для Director и Blender сохраняйте рядом с index.html также файлы кадров и видео. Automation build проверяет маркер занятости и при запуске из QA. Не запускайте вторую очередь или матрицу из самой проверки.
