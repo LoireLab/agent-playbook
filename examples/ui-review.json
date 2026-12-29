@@ -1,0 +1,20 @@
+[
+  [
+    "visible",
+    "#card"
+  ],
+  [
+    "fill",
+    "#note",
+    "Проверить пример"
+  ],
+  [
+    "click",
+    ".opt"
+  ],
+  [
+    "download",
+    "#bJson",
+    "decisions"
+  ]
+]

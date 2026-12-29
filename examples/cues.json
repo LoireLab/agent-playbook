@@ -1,0 +1,23 @@
+[
+  {
+    "event": "Подтверждение",
+    "trigger_ms": 90,
+    "heard_ms": [
+      100
+    ],
+    "priority": 1,
+    "note": "Проверить в шуме"
+  },
+  {
+    "event": "Отмена",
+    "trigger_ms": 260,
+    "heard_ms": [],
+    "priority": 2
+  },
+  {
+    "event": "Закрытие",
+    "trigger_ms": 390,
+    "heard_ms": [],
+    "silence": true
+  }
+]

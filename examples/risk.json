@@ -1,0 +1,14 @@
+[
+  {
+    "pattern": "schema|protocol|serializ|save|migrat",
+    "reason": "Проверить обратную совместимость"
+  },
+  {
+    "pattern": "thread|async|lock|pool|cache",
+    "reason": "Проверить параллелизм и повторный запуск"
+  },
+  {
+    "pattern": "auth|permission|privacy",
+    "reason": "Проверить границы доступа"
+  }
+]

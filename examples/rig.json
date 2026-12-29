@@ -1,0 +1,87 @@
+{
+  "parents": {
+    "root": null,
+    "tip": "root"
+  },
+  "weights": [
+    {
+      "tip": 0.7,
+      "root": 0.3
+    },
+    {
+      "root": 1
+    }
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "points": {
+        "root": [
+          0,
+          0,
+          1
+        ],
+        "tip": [
+          0,
+          0,
+          0
+        ]
+      },
+      "contact": [
+        "tip"
+      ]
+    },
+    {
+      "frame": 1,
+      "points": {
+        "root": [
+          0,
+          0,
+          1
+        ],
+        "tip": [
+          0.01,
+          0,
+          0
+        ]
+      },
+      "contact": [
+        "tip"
+      ]
+    },
+    {
+      "frame": 2,
+      "points": {
+        "root": [
+          0,
+          0,
+          1
+        ],
+        "tip": [
+          0.09,
+          0,
+          0
+        ]
+      },
+      "contact": [
+        "tip"
+      ]
+    },
+    {
+      "frame": 3,
+      "points": {
+        "root": [
+          0,
+          0,
+          1
+        ],
+        "tip": [
+          0.1,
+          0,
+          0.2
+        ]
+      },
+      "contact": []
+    }
+  ]
+}

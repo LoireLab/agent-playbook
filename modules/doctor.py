@@ -61,6 +61,14 @@ def main(args):
             except (OSError, subprocess.SubprocessError, IndexError):
                 info += " · не удалось прочесть версию"
         checks.append({"Файл": tool, "Статус": result, "Детали": info})
+    for mod, tool, purpose in [
+            ("blender", "blender", "Съёмка GLB, можно задать --exe"),
+            ("automation","playwright","Только для браузерных проверок, нужен также Chromium"),
+            ("director","ffprobe","Длительность записи"), ("sound","ffprobe","Параметры аудио"),
+            ("audio","ffprobe","Параметры экспорта")]:
+        if mod in modules:
+            found = importlib.util.find_spec(tool) if tool=="playwright" else shutil.which(tool)
+            checks.append({"Файл":mod+" · "+tool,"Статус":"OK" if found else "OPTIONAL","Детали":purpose})
     if "qa" in modules:
         result, info = "OPTIONAL", "Создайте конфигурацию в корне проекта"
         if Path("qa.json").is_file():

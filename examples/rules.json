@@ -1,0 +1,26 @@
+{
+  "fields": {
+    "start": {
+      "type": "integer",
+      "min": 0
+    },
+    "end": {
+      "type": "integer",
+      "max": 120
+    },
+    "profiles": {
+      "type": "list",
+      "unique": true
+    },
+    "active": {
+      "type": "string",
+      "ref": "profiles"
+    }
+  },
+  "ordered": [
+    [
+      "start",
+      "end"
+    ]
+  ]
+}

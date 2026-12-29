@@ -1,0 +1,20 @@
+[
+  [
+    "click",
+    "#clearModules"
+  ],
+  [
+    "click",
+    ".mod input[value=ai]"
+  ],
+  [
+    "contains",
+    "#preview",
+    "--modules ai"
+  ],
+  [
+    "download",
+    "#getProfile",
+    "modules"
+  ]
+]

@@ -1,0 +1,40 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Просмотр записи</title>
+<style>
+body{margin:auto;padding:4vw;max-width:1000px;background:#112e2b;color:#faf7ec;font:16px/1.5 system-ui}
+video{display:block;width:100%;max-height:58vh;background:#0a1818}#strip{display:flex;gap:8px;overflow:auto;padding:1rem 0}
+img{width:136px;display:block}button,input{padding:10px;border:1px solid #547870;border-radius:8px;background:#20413b;color:inherit;font:inherit}
+button{cursor:pointer}button:hover,button:focus{background:#346459}input{background:white;color:#143d37;min-width:0;flex:auto}
+form{display:flex;gap:8px;flex-wrap:wrap}li{margin:.7rem 0;overflow-wrap:anywhere}small{color:#c6eade}
+</style>
+<small>AGENT PLAYBOOK / DIRECTOR</small><h1>Разбор записи</h1>
+<video controls src="clip.mp4" playsinline></video><div id="strip"></div>
+<form><input aria-label="Наблюдение" placeholder="Что видно в этот момент?" required><button>Отметить момент</button></form>
+<p>Время в секундах от начала исходной записи. Скачайте заметки перед закрытием.</p>
+<ol></ol><button id="export">Скачать JSON</button>
+<script>
+const data=/*DATA*/, notes=[], $=q=>document.querySelector(q), video=$('video')
+function marker(t){
+ const b=document.createElement('button')
+ b.textContent=(data.start+t).toFixed(3)+' с'
+ b.onclick=()=>{video.pause();video.currentTime=t}
+ return b
+}
+for(const shot of data.shots){
+ const img=new Image(), b=marker(shot.time)
+ img.alt='';img.src=shot.file;b.prepend(img);$('#strip').append(b)
+}
+$('form').onsubmit=e=>{
+ e.preventDefault();video.pause()
+ const t=video.currentTime, text=$('input').value.trim()
+ if(!text)return
+ const row=document.createElement('li')
+ row.append(marker(t),' '+text);$('ol').append(row)
+ notes.push({time:t,sourceSeconds:data.start+t,text});$('input').value=''
+}
+$('#export').onclick=()=>{
+ const a=document.createElement('a')
+ a.download='annotations.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({data,notes},null,2)],{type:'application/json'}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+</script></html>

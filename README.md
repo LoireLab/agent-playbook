@@ -1,12 +1,24 @@
 # Как я работаю с агентами
 
-**[Скачать интерактивное руководство](https://github.com/LoireLab/agent-playbook/releases/download/v3.1.0/agent-playbook.html)** · **[Скачать набор ZIP](https://github.com/LoireLab/agent-playbook/releases/download/v3.1.0/agent-playbook.zip)** · [Релиз v3.1.0](https://github.com/LoireLab/agent-playbook/releases/tag/v3.1.0)
+**[Скачать интерактивное руководство](https://github.com/LoireLab/agent-playbook/releases/download/v4.0.0/agent-playbook.html)** · **[Скачать набор ZIP](https://github.com/LoireLab/agent-playbook/releases/download/v4.0.0/agent-playbook.zip)** · [Релиз v4.0.0](https://github.com/LoireLab/agent-playbook/releases/tag/v4.0.0)
 
-Для знакомства достаточно HTML-файла. Сохраните его и откройте в браузере. Внутри есть двенадцать интерактивных примеров, выбор модулей и полный ZIP. Всё работает офлайн.
+Для знакомства достаточно HTML-файла. Сохраните его и откройте в браузере. Внутри есть 16 интерактивных примеров, выбор модулей и полный ZIP. Всё работает офлайн.
 
 Когда агент пишет «готово», я хочу за минуту увидеть, **что изменилось и на каком примере это проверить**. Поэтому стараюсь передавать вместе с задачей один конкретный случай. Он же служит проверкой в конце.
 
-Внутри — 10 модулей, 52 навыка, 6 шаблонов, [мой порядок работы](METHOD.md), [два разбора из практики](CASES.md) и [упражнение на пять минут](PRACTICE.md). Подойдёт для кода, документов, аналитики и интерфейсов. Инструкции написаны в Markdown. Карточки и отчёты открываются в браузере без установки.
+Внутри — 20 модулей, 80 навыков, 6 шаблонов, [мой порядок работы](METHOD.md), [два разбора из практики](CASES.md) и [упражнение на пять минут](PRACTICE.md). Подойдёт для кода, документов, аналитики и интерфейсов. Инструкции написаны в Markdown. Карточки и отчёты открываются в браузере без установки.
+
+## Что добавилось в 4.0
+
+| Задача | Модули |
+| --- | --- |
+| Спроектировать звуковые события и сверить экспорт | [Sound](modules/sound.md) и [Audio](modules/audio.md) |
+| Снять GLB, получить данные для CV, проверить привязку и скольжение | [Blender](modules/blender.md) и [Rig](modules/rig.md) |
+| Выбрать контекст, проверить поиск и стоимость правки | [AI](modules/ai.md) и [Efficiency](modules/efficiency.md) |
+| Проверить ресурсы и настройки, записать и разметить эпизод | [Inspect](modules/inspect.md) и [Director](modules/director.md) |
+| Вести несколько проектов, подбирать проверки и тестировать HTML | [Workspace](modules/workspace.md) и [Automation](modules/automation.md) |
+
+Откройте учебные отчёты [звуковых событий](demo/sound.html), [опоры](demo/rig.html), [правил конфигурации](demo/inspect.html) и [разбора ошибок](demo/guidance.html). Для локального поиска используйте [карту](examples/search.md) и [фрагмент журнала](examples/sample.md). Для быстрой проверки нового кода служит `python -X utf8 tests/test_modules.py`.
 
 ## Computer Vision
 
@@ -118,6 +130,34 @@ python -X utf8 demo/queue_demo.py
 | CV | Проверить плавность интерфейса | [cv-ui-timing](skills/cv-ui-timing/SKILL.md) |
 | CV | Проверить цикл и движение по точкам | [cv-animation](skills/cv-animation/SKILL.md) |
 | CV | Проверить изображения и поверхности | [cv-frame-diff](skills/cv-frame-diff/SKILL.md) |
+| Sound | Составить звуковую карту | [sound-direction](skills/sound-direction/SKILL.md) |
+| Sound | Проверить читаемость микса | [sound-mix](skills/sound-mix/SKILL.md) |
+| Sound | Измерить отклик звука | [sound-timing](skills/sound-timing/SKILL.md) |
+| Audio | Проверить границу цикла | [audio-loop](skills/audio-loop/SKILL.md) |
+| Audio | Сверить поставку аудио | [audio-delivery](skills/audio-delivery/SKILL.md) |
+| Blender | Осмотреть GLB | [model-review](skills/model-review/SKILL.md) |
+| Blender | Получить поля для CV | [surface-capture](skills/surface-capture/SKILL.md) |
+| Blender | Извлечь позы из сцены | [pose-capture](skills/pose-capture/SKILL.md) |
+| Rig | Сверить скелет и веса | [rig-integrity](skills/rig-integrity/SKILL.md) |
+| Rig | Измерить скольжение опоры | [contact-drift](skills/contact-drift/SKILL.md) |
+| AI | Найти реализацию по смыслу | [hybrid-search](skills/hybrid-search/SKILL.md) |
+| AI | Выбрать раздел карты | [map-route](skills/map-route/SKILL.md) |
+| AI | Проверить объяснение лога | [log-evidence](skills/log-evidence/SKILL.md) |
+| AI | Измерить качество поиска | [search-eval](skills/search-eval/SKILL.md) |
+| Efficiency | Передать результат кратко | [concise-handoff](skills/concise-handoff/SKILL.md) |
+| Efficiency | Оценить стоимость решения | [scope-audit](skills/scope-audit/SKILL.md) |
+| Efficiency | Учесть временное решение | [shortcut-ledger](skills/shortcut-ledger/SKILL.md) |
+| Inspect | Проверить бюджет модели | [mesh-budget](skills/mesh-budget/SKILL.md) |
+| Inspect | Найти пользователей ресурса | [asset-consumers](skills/asset-consumers/SKILL.md) |
+| Inspect | Проверить правила данных | [config-contract](skills/config-contract/SKILL.md) |
+| Director | Подготовить воспроизводимый захват | [capture-plan](skills/capture-plan/SKILL.md) |
+| Director | Разметить эпизод | [timed-review](skills/timed-review/SKILL.md) |
+| Workspace | Проверить несколько проектов | [fleet-check](skills/fleet-check/SKILL.md) |
+| Workspace | Синхронизировать навыки | [skill-sync](skills/skill-sync/SKILL.md) |
+| Automation | Оценить риск по изменениям | [diff-risk](skills/diff-risk/SKILL.md) |
+| Automation | Проверить условия запуска | [session-guards](skills/session-guards/SKILL.md) |
+| Automation | Разобрать историю сбоев | [failure-guidance](skills/failure-guidance/SKILL.md) |
+| Automation | Проверить интерактивную приёмку | [browser-acceptance](skills/browser-acceptance/SKILL.md) |
 
 У каждого навыка есть собственный пример запроса. Для первой недели я бы взял [разбор задачи](skills/map-task/SKILL.md), [поиск причины сбоя](skills/trace-bug/SKILL.md) и [проверку результата](skills/replay-check/SKILL.md). Остальные удобно добавлять, когда такой случай действительно возникает.
 

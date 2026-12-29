@@ -169,7 +169,22 @@ def main(args):
     comp=sub.add_parser("compare")
     comp.add_argument("before")
     comp.add_argument("after")
+    limit=sub.add_parser("budget")
+    limit.add_argument("file")
+    limit.add_argument("--metric",required=True)
+    limit.add_argument("--max",required=True,type=float)
     a=p.parse_args(args)
+    if a.op=="budget":
+        rows = load(a.file)["rows"]
+        require(rows and math.isfinite(a.max),"Нужны измерения и конечный порог")
+        values = []
+        for i,r in enumerate(rows):
+            v = r.get(a.metric)
+            valid = type(v) in (int,float) and math.isfinite(v) and r.get("Статус","PASS")=="PASS"
+            state = "MISSING" if not valid else "OK" if v<=a.max else "OVER"
+            values.append(dict(row=i+1,value=v if valid else None,limit=a.max,status=state))
+        report(output("budget"),"Бюджет · "+a.metric,values,"Проверены все строки исходного отчёта.",["value"])
+        return int(any(v["status"]!="OK" for v in values))
     if a.op=="compare":
         return compare(a)
     c=load(a.file)

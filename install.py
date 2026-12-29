@@ -63,6 +63,8 @@ def main():
     if interactive or args.list:
         for i, (k, item) in enumerate(catalog.items(), 1):
             print(f"{i}. {k:12} {item['title']} ({len(item['skills'])})")
+            if item.get("requires"):
+                print(" "*6 + item["requires"])
         if args.list:
             return 0
     dest = args.target or input("Корень проекта (существующая папка): ").strip().strip('"')
@@ -104,6 +106,10 @@ def main():
     selected = set(catalog if chosen == ["all"] else map(module, chosen))
     # Keep previously installed modules on the same release as their shared runtime.
     selected.update(module(k) for k in previous["modules"])
+    print("Agent Playbook",release["version"])
+    for key in catalog:
+        if key in selected and catalog[key].get("requires"):
+            print(key, "·",catalog[key]["requires"])
     if "cv" in selected:
         print("CV · Для измерений нужны NumPy и OpenCV. Для чтения видео нужны FFmpeg и ffprobe.")
         print("Проверка после установки: python .agent-playbook/playbook.py cv doctor")
