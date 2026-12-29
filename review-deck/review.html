@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Review deck</title>
+<style>
+:root { --bg:#14171a; --panel:#1c2126; --line:#2c343b; --text:#e4e8eb; --dim:#8b979f; --acc:#5fb3a8; --warn:#d9a441;
+	--del:#5a2a2a; --ins:#1f4a3a; --mono:Consolas,"Cascadia Mono",Menlo,monospace; }
+@media (prefers-color-scheme: light) { :root { --bg:#f4f5f6; --panel:#fff; --line:#d5dade; --text:#1b2126; --dim:#65717a;
+	--acc:#177a6e; --warn:#9a6a00; --del:#f6cfcf; --ins:#c8ecd9; } }
+* { box-sizing:border-box; }
+html,body { height:100%; margin:0; }
+body { background:var(--bg); color:var(--text); font:15px/1.45 "Segoe UI",system-ui,sans-serif; display:flex; flex-direction:column; }
+button,select,input,textarea { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:5px; padding:4px 9px; }
+button { cursor:pointer; } button:hover { border-color:var(--acc); }
+kbd { font:12px var(--mono); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; background:var(--bg); color:var(--dim); }
+header { padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+header h1 { font-size:15px; margin:0 8px 0 0; }
+#bar { flex:1 1 160px; height:8px; background:var(--bg); border-radius:4px; overflow:hidden; min-width:120px; }
+#bar i { display:block; height:100%; background:var(--acc); width:0; }
+#count, #saved { color:var(--dim); font-size:13px; white-space:nowrap; }
+#saved.ok { color:var(--acc); } #saved.bad { color:var(--warn); }
+#filters { display:flex; flex-wrap:wrap; gap:6px; width:100%; }
+#filters select, #filters input { max-width:210px; font-size:13px; }
+main { flex:1; display:flex; min-height:0; }
+#list { width:300px; overflow:auto; border-right:1px solid var(--line); font-size:12.5px; }
+#list div { padding:3px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; content-visibility:auto; contain-intrinsic-size:auto 24px; border-left:3px solid transparent; }
+#list div.cur { background:var(--panel); border-left-color:var(--acc); }
+#list div.done { color:var(--dim); }
+#list b { font:12px var(--mono); margin-right:6px; }
+#card { flex:1; overflow:auto; padding:18px 26px 40px; max-width:1050px; }
+.meta { color:var(--dim); font-size:13px; display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; }
+.meta .id { font:600 15px var(--mono); color:var(--text); }
+.chip { border:1px solid var(--line); border-radius:10px; padding:0 8px; font-size:12px; }
+.chip.warn { color:var(--warn); border-color:var(--warn); }
+.where { font:13px var(--mono); color:var(--dim); margin:6px 0 14px; word-break:break-word; }
+h3 { font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); margin:16px 0 5px; font-weight:600; }
+.txt { font:14px/1.5 var(--mono); white-space:pre-wrap; word-break:break-word; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:9px 12px; }
+.why { white-space:pre-wrap; }
+.opt { display:flex; gap:10px; align-items:flex-start; width:100%; text-align:left; margin:6px 0; padding:9px 12px; }
+.opt.sel, .act.sel { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc) inset; }
+.opt .body { flex:1; min-width:0; }
+.opt .t { font:14px/1.5 var(--mono); white-space:pre-wrap; word-break:break-word; }
+.opt .d { font:13px/1.5 var(--mono); white-space:pre-wrap; word-break:break-word; color:var(--dim); margin-top:5px; border-top:1px dashed var(--line); padding-top:5px; }
+del { background:var(--del); text-decoration:line-through; } ins { background:var(--ins); text-decoration:none; }
+textarea { width:100%; min-height:90px; font:14px/1.5 var(--mono); resize:vertical; }
+#note { width:100%; }
+.acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.rel { font-size:13px; border-left:3px solid var(--warn); padding:4px 10px; margin:5px 0; cursor:pointer; background:var(--panel); }
+.rel .t { font-family:var(--mono); color:var(--dim); }
+.rule { border-left:3px solid var(--acc); background:var(--panel); padding:5px 10px; margin:5px 0; font-size:13.5px; white-space:pre-wrap; }
+.rule.proposed { border-left-color:var(--warn); }
+.rule b { display:block; }
+.rule .ex { font-family:var(--mono); color:var(--dim); font-size:12.5px; }
+dialog { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; width:min(860px,92vw); max-height:86vh; padding:16px 20px; }
+dialog::backdrop { background:#0009; }
+.state { margin-top:14px; font-size:13px; color:var(--acc); min-height:20px; }
+#empty { margin:auto; text-align:center; color:var(--dim); max-width:520px; padding:30px; }
+.shots { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px; }
+.shots img { max-height:300px; max-width:100%; border:1px solid var(--line); border-radius:6px; cursor:zoom-in; }
+#shot { width:auto; max-width:96vw; padding:6px; } #shot img { max-width:94vw; max-height:84vh; display:block; }
+.opt .lbl { font-size:11.5px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; margin-bottom:2px; }
+#help { color:var(--dim); font-size:12.5px; padding:6px 14px; border-top:1px solid var(--line); background:var(--panel); display:flex; flex-wrap:wrap; gap:4px 14px; }
+.mem { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 10px; align-items:start; padding:7px 10px; margin:4px 0; background:var(--panel); border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+.mem.out { opacity:.45; } .mem.out .t { text-decoration:line-through; }
+.mem input { margin-top:3px; } .mem .w { font:12px var(--mono); color:var(--dim); }
+.mem .t { font:13px/1.45 var(--mono); white-space:pre-wrap; word-break:break-word; }
+.mem .t + .t { margin-top:3px; } .mem .k { color:var(--dim); margin-right:6px; }
+@media(prefers-color-scheme:light){
+ :root {--bg:#f8f8f3;--text:#172f2a;--dim:#48615b;--line:#d4dcd4;--acc:#116353}
+ #bJson{background:var(--acc);color:white}
+}
+button,input,select,textarea,.txt,.opt {border-radius:8px}
+header{padding:14px;gap:10px}
+#list div{padding:7px 10px}
+#list div.cur{font-weight:600}
+ins,del{padding:0 2px}
+del + ins,ins + del{margin-left:4px}
+#saved, #count { white-space:normal; overflow-wrap:anywhere }
+#filters>* { min-width:0 }
+#card { min-width:0; overflow-wrap:anywhere }
+@media(max-width:760px) {
+ html,body {height:auto} header{padding:12px} #bar{flex-basis:100%}
+ main {display:block} #list {width:100%;max-height:112px;border-bottom:1px solid var(--line)}
+ #card {padding:14px 15px 32px} #help {display:none} .opt{min-height:48px}
+ #filters select,#filters input{max-width:100%;flex:1 1 110px}
+}
+</style>
+</head>
+<body>
+<header>
+	<h1 id="title">Review deck</h1>
+	<div id="bar"><i></i></div><span id="count"></span>
+	<button id="bOpen" title="Открыть колоду (deck.json) или продолжить по decisions.json">Открыть</button>
+	<button id="bAuto" title="Выбрать папку один раз: после каждого решения туда пишутся decisions.json и decisions.md">Папка для решений</button>
+	<span id="saved"></span>
+	<button id="bRules" title="Все правила ведения текста в этой колоде">Правила</button>
+	<button id="bJson" title="Скачать все решения (можно загрузить обратно кнопкой «Открыть»)">Скачать .json</button>
+	<button id="bMd" title="Скачать решения списком для исполнителя">Скачать .md</button>
+	<div id="filters">
+		<input id="fText" placeholder="поиск  /" size="16">
+		<select id="fStatus"><option value="">все статусы</option><option value="todo">не решено</option><option value="done">решено</option>
+			<option value="accept">взят вариант</option><option value="custom">свой текст</option><option value="keep">оставить</option><option value="mine">напишу сам</option></select>
+		<select id="fSource"></select><select id="fGroup"></select><select id="fTag"></select>
+		<button id="bBatch" title="Взять вариант 1 во всех нерешённых пунктах текущего фильтра">Вариант 1 для всех в фильтре</button>
+	</div>
+</header>
+<main>
+	<aside id="list"></aside>
+	<section id="card"></section>
+	<div id="empty">Перетащи сюда <b>deck.json</b> или нажми «Открыть».<br>Каждое решение сразу сохраняется в браузере. «Папка для решений» дополнительно пишет decisions.json и decisions.md в выбранную папку.</div>
+</main>
+<div id="help">
+	<span><kbd>1</kbd>…<kbd>9</kbd> взять вариант</span><span><kbd>E</kbd> свой текст, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> сохранить</span>
+	<span><kbd>K</kbd> оставить как есть</span><span><kbd>M</kbd> напишу сам</span><span><kbd>N</kbd> заметка</span><span><kbd>R</kbd> правило</span>
+	<span><kbd>U</kbd> снять решение</span><span><kbd>←</kbd><kbd>→</kbd> назад, вперёд</span><span><kbd>Space</kbd> следующий нерешённый</span>
+	<span><kbd>D</kbd> разница</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> отмена</span>
+</div>
+<dialog id="rules"></dialog>
+<dialog id="shot"></dialog>
+<input type="file" id="file" accept=".json" hidden>
+<script id="deck" type="application/json">null</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const LABEL = { accept: 'взят вариант', custom: 'свой текст', keep: 'оставить как есть', mine: 'напишу сам' };
+const MARK = { accept: '✓', custom: '✎', keep: '=', mine: '…' };
+let deck = null, dec = {}, view = [], cur = 0, undo = [], byFile = new Map(), showDiff = true, dirHandle = null, saveTimer = 0;
+
+const key = () => 'review-deck:' + deck.id;
+function parseRefs(where) {
+	const out = [];
+	for (const m of String(where).matchAll(/([\w.\-]+\.[A-Za-z]{1,6}):([0-9][0-9,\-–\s]*)/g))
+		for (const part of m[2].split(',')) {
+			const [a, b] = part.trim().split(/[-–]/).map(Number);
+			if (a) out.push({ file: m[1], a, b: b || a });
+		}
+	return out;
+}
+function fingerprint(it) {
+    return JSON.stringify([it.where,it.current,it.options,it.members,it.images,it.problem,it.rules]);
+}
+function loadDeck(d) {
+	if (!d || !Array.isArray(d.items)) return alert('В файле нет поля items: это не колода.');
+	if (!d.id || !d.items.length || new Set(d.items.map(it => it.id)).size !== d.items.length ||
+        d.items.some(it => typeof it.id !== 'string' || !it.id || it.id in Object.prototype || !Array.isArray(it.options) || !it.options.length))
+        return alert('Проверьте id и варианты карточек командой check.');
+    clearTimeout(saveTimer); dirHandle=null;
+    delete $('#bAuto').dataset.resume;
+    deck = d; clearFilters();
+	deck.rules = (deck.rules || []).map(ru => ({ ...ru, _m: (ru.match || []).map(m => { const x = /^\/(.+)\/([a-z]*)$/.exec(m); try { return x ? new RegExp(x[1], x[2]) : new RegExp(m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); } catch { return null; } }).filter(Boolean) }));
+	$('#bRules').hidden = !deck.rules.length;
+	byFile = new Map();
+	deck.items.forEach((it, i) => {
+		it.id = String(it.id ?? i + 1); it.options = it.options || []; it.tags = it.tags || [];
+		it._text = [it.id, it.where, it.current, it.problem, ...it.options.map(o => o.text), ...(it.members || []).flatMap(m => [m.id, m.where, m.old, ...m.options])].join('\n');
+		const hay = [it.current, ...it.options.map(o => o.text)].join('\n');
+		it._imgs = images(it);
+		it._rules = deck.rules.filter(ru => (it.rules || []).includes(ru.id) || ru._m.some(m => m.test(hay))); it._i = i; it._refs = parseRefs(it.where);
+		for (const f of new Set(it._refs.map(r => r.file))) (byFile.get(f) || byFile.set(f, []).get(f)).push(it);
+	});
+	let saved = {};
+	try { saved = JSON.parse(localStorage.getItem(key()) || '{}'); } catch {}
+	dec = {}; undo = [];
+    for (const it of deck.items)
+        if (saved.dec?.[it.id] && saved.keys?.[it.id] === fingerprint(it)) dec[it.id] = saved.dec[it.id];
+	$('#title').textContent = deck.title || deck.id; document.title = deck.title || 'Review deck';
+	$('#empty').hidden = true;
+	const uniq = f => [...new Set(deck.items.flatMap(f).filter(Boolean))].sort();
+	fill('#fSource', 'все источники', uniq(it => [it.source]));
+	fill('#fGroup', 'все группы', uniq(it => [it.group]));
+	fill('#fTag', 'все метки', uniq(it => it.tags));
+	applyFilter(saved.pos);
+	restoreFolder();
+}
+function fill(sel, all, values) {
+	const s = $(sel); s.replaceChildren(new Option(all, ''), ...values.map(v => new Option(v, v))); s.hidden = values.length < 2;
+}
+function applyFilter(posId) {
+    if (!deck) return;
+	const keep = posId ?? view[cur]?.id;
+	const q = $('#fText').value.trim().toLowerCase(), st = $('#fStatus').value, so = $('#fSource').value, g = $('#fGroup').value, t = $('#fTag').value;
+	view = deck.items.filter(it => {
+		const v = dec[it.id]?.v;
+		if (st && !(st === 'todo' ? !v : st === 'done' ? !!v : v === st)) return false;
+		if (so && it.source !== so) return false;
+		if (g && it.group !== g) return false;
+		if (t && !it.tags.includes(t)) return false;
+		return !q || it._text.toLowerCase().includes(q);
+	});
+	cur = Math.max(0, view.findIndex(it => it.id === keep));
+	const list = $('#list'); list.replaceChildren();
+	view.forEach((it, i) => {
+		const row = el('div'); row.append(el('b', '', ''), document.createTextNode(it.id + '  ' + (it.current || '').slice(0, 70)));
+		row.onclick = () => { cur = i; render(); };
+		list.append(row);
+	});
+	render();
+}
+function render() {
+	const done = deck.items.filter(it => dec[it.id]?.v).length;
+	$('#bar i').style.width = (deck.items.length ? 100 * done / deck.items.length : 0) + '%';
+	const n = {}; for (const d of Object.values(dec)) if (d.v) n[d.v] = (n[d.v] || 0) + 1;
+	$('#count').textContent = `${done} из ${deck.items.length} решено, в фильтре ${view.length}` +
+		Object.entries(n).map(([k, c]) => `, ${LABEL[k]} ${c}`).join('');
+	const rows = $('#list').children;
+	for (let i = 0; i < rows.length; i++) {
+		const v = dec[view[i].id]?.v;
+		rows[i].className = (i === cur ? 'cur ' : '') + (v ? 'done' : '');
+		rows[i].firstChild.textContent = v ? MARK[v] : '';
+	}
+	rows[cur]?.scrollIntoView({ block: 'nearest' });
+	const card = $('#card'); card.replaceChildren();
+	const it = view[cur];
+	if (!it) { card.append(el('p', 'meta', 'В этом фильтре пусто.')); return; }
+	const d = dec[it.id] || {};
+	const meta = el('div', 'meta');
+	meta.append(el('span', 'id', it.id), el('span', '', `${cur + 1} из ${view.length}`));
+	if (it.group) meta.append(el('span', 'chip', it.group));
+	for (const t of it.tags) meta.append(el('span', 'chip' + (/confirm|risk/i.test(t) ? ' warn' : ''), t));
+	card.append(meta, el('div', 'where', it.where || ''));
+	if (it._imgs.length) {
+		const shots = el('div', 'shots');
+		for (const src of it._imgs) {
+			const img = el('img'); img.alt=src; img.src = deck.media?.[src] || src; img.title = src + ' (клик: крупно)'; img.loading = 'lazy';
+			img.onerror = () => img.replaceWith(el('span', 'chip warn', 'нет картинки: ' + src));
+			img.onclick = () => { const dl = $('#shot'); dl.replaceChildren(el('img')); dl.firstChild.src = img.src; dl.showModal(); };
+			shots.append(img);
+		}
+		card.append(shots);
+	}
+	if (it.current) card.append(el('h3', '', 'Сейчас'), el('div', 'txt', it.current));
+	if (it.problem) card.append(el('h3', '', 'Что не так'), el('div', 'why', it.problem));
+	if (it._rules.length) { card.append(el('h3', '', 'Правила для этого места')); for (const ru of it._rules) card.append(ruleBox(ru)); }
+	if (it.note) card.append(el('h3', '', 'Примечание автора находки'), el('div', 'why', it.note));
+	if (it.options.length) card.append(el('h3', '', 'Варианты'));
+	it.options.forEach((o, i) => {
+		const b = el('button', 'opt' + (d.v === 'accept' && d.opt === i ? ' sel' : ''));
+		const body = el('div', 'body');
+		if (o.label && o.label.length > 2) body.append(el('div', 'lbl', o.label));
+		body.append(el('div', 't', o.text));
+		if (showDiff && it.current) { const df = diff(it.current, o.text); if (df) body.append(df); }
+		b.append(el('kbd', '', String(i + 1)), body); if (o.label) b.title = o.label;
+		b.onclick = () => decide('accept', i);
+		card.append(b);
+	});
+	if (it.members) members(it, d, card);
+	card.append(el('h3', '', it.members ? 'Свой текст для всех отмеченных строк' : 'Свой текст'));
+	const ta = el('textarea'); ta.id = 'custom'; ta.value = d.v === 'custom' ? d.text : ''; ta.placeholder = 'E: начать с варианта 1 и поправить';
+	card.append(ta);
+	card.append(el('h3', '', 'Заметка исполнителю'));
+	const note = el('input'); note.id = 'note'; note.value = d.note || ''; note.oninput = () => setField(it, 'note', note.value);
+	card.append(note);
+	card.append(el('h3', '', 'Новое правило или поправка к правилу'));
+	const rn = el('input'); rn.id = 'rule'; rn.style.width = '100%'; rn.value = d.rule || ''; rn.placeholder = 'R: что из этого решения должно стать общим правилом';
+	rn.oninput = () => setField(it, 'rule', rn.value);
+	card.append(rn);
+	const acts = el('div', 'acts');
+	const act = (text, k, v, fn) => { const b = el('button', 'act' + (d.v === v ? ' sel' : '')); b.append(el('kbd', '', k), document.createTextNode(' ' + text)); b.onclick = fn; acts.append(b); };
+	act('сохранить свой текст', 'Ctrl+Enter', 'custom', saveCustom);
+	act('оставить как есть', 'K', 'keep', () => decide('keep'));
+	act('напишу сам', 'M', 'mine', () => decide('mine'));
+	act('снять решение', 'U', '', () => decide(null));
+	card.append(acts, el('div', 'state', d.v ? 'Решение: ' + LABEL[d.v] + (d.v === 'accept' ? ' ' + (d.opt + 1) : '') : ''));
+	const rel = related(it);
+	if (rel.length) card.append(el('h3', '', 'То же место в других находках'));
+	for (const r of rel) {
+		const box = el('div', 'rel'), rd = dec[r.id];
+		box.append(el('b', '', r.id + (rd?.v ? '  ' + LABEL[rd.v] : '  не решено')), el('div', 't', (r.options[0]?.text || r.current || '').slice(0, 260)));
+		box.onclick = () => { const i = view.indexOf(r); if (i < 0) { clearFilters(); applyFilter(r.id); } else { cur = i; render(); } };
+		card.append(box);
+	}
+	card.scrollTop = 0;
+}
+// A collapsed item: one decision for every string; unticked strings stay as they are.
+function members(it, d, card) {
+	const ex = new Set(d.ex || []);
+	card.append(el('h3', '', `Строки в этом пункте: ${it.members.length - ex.size} из ${it.members.length} под решением (сними галочку, чтобы строку не трогать)`));
+	for (const m of it.members) {
+		const row = el('label', 'mem' + (ex.has(m.id) ? ' out' : '')), cb = el('input'); cb.type = 'checkbox'; cb.checked = !ex.has(m.id);
+		cb.onchange = () => { cb.checked ? ex.delete(m.id) : ex.add(m.id); setField(it, 'ex', ex.size ? [...ex] : null); render(); };
+		const body = el('div');
+		body.append(el('div', 'w', m.where + (m.also?.length ? '   также: ' + m.also.join(', ') : '')), el('div', 't', m.old));
+		m.options.forEach((t, k) => { if (t === m.old) return; const line = el('div', 't'); line.append(el('span', 'k', (k + 1) + ' →')); const df = diff(m.old, t); line.append(df || document.createTextNode(t)); body.append(line); });
+		row.append(cb, body); card.append(row);
+	}
+}
+function related(it) {
+	const out = new Set();
+	for (const r of it._refs) for (const o of byFile.get(r.file) || [])
+		if (o !== it && o._refs.some(x => x.file === r.file && x.a <= r.b && r.a <= x.b)) out.add(o);
+	return [...out].slice(0, 12);
+}
+function clearFilters() { for (const s of ['#fText', '#fStatus', '#fSource', '#fGroup', '#fTag']) $(s).value = ''; }
+function decide(v, opt, text) {
+	const it = view[cur]; if (!it) return;
+	undo.push([it.id, dec[it.id] ? { ...dec[it.id] } : null]);
+	const keep = {}; for (const k of ['note', 'rule', 'ex']) if (dec[it.id]?.[k]) keep[k] = dec[it.id][k];
+	if (v) dec[it.id] = { v, ...(v === 'accept' ? { opt } : {}), ...(v === 'custom' ? { text } : {}), ...keep, t: Date.now() };
+	else if (Object.keys(keep).length) dec[it.id] = keep; else delete dec[it.id];
+	save();
+	if ($('#fStatus').value) applyFilter(); else if (v) nextTodo(); else render();
+}
+function ruleBox(ru) {
+	const b = el('div', 'rule' + (ru.status === 'proposed' ? ' proposed' : ''));
+	b.append(el('b', '', ru.id + '  ' + (ru.title || '') + (ru.status === 'proposed' ? '  (предложено, не утверждено)' : '')), document.createTextNode(ru.text || ''));
+	if (ru.examples?.length) b.append(el('div', 'ex', ru.examples.join('\n')));
+	return b;
+}
+function setField(it, name, value) {
+	const d = dec[it.id] || (dec[it.id] = {});
+	if (value) d[name] = value; else delete d[name];
+	if (!Object.keys(d).length) delete dec[it.id];
+	save();
+}
+function saveCustom() {
+	const text = $('#custom')?.value; if (text == null) return;
+	if (!text.trim()) return $('#custom').focus();
+	decide('custom', undefined, text);
+}
+function nextTodo() {
+	for (let k = 1; k <= view.length; k++) { const i = (cur + k) % view.length; if (!dec[view[i].id]?.v) { cur = i; return render(); } }
+	render();
+}
+function move(step) { cur = Math.min(view.length - 1, Math.max(0, cur + step)); render(); }
+function save() {
+	try { localStorage.setItem(key(), JSON.stringify({ dec, pos: view[cur]?.id, keys:Object.fromEntries(deck.items.map(it => [it.id, fingerprint(it)])) })); }
+	catch { status('браузер не сохранил прогресс: выбери папку для решений', 'bad'); }
+	if (dirHandle) { clearTimeout(saveTimer); saveTimer = setTimeout(writeFiles, 150); }
+}
+function status(text, cls) { const s = $('#saved'); s.textContent = text; s.className = cls || ''; }
+// Output folder: chosen once, kept in IndexedDB per deck, written after every change (Chromium File System Access API).
+function idb(mode, fn) {
+	return new Promise((res, rej) => {
+		const r = indexedDB.open('review-deck', 1);
+		r.onupgradeneeded = () => r.result.createObjectStore('folders');
+		r.onerror = () => rej(r.error);
+		r.onsuccess = () => { const tx = r.result.transaction('folders', mode), q = fn(tx.objectStore('folders')); tx.oncomplete = () => res(q.result); tx.onerror = () => rej(tx.error); };
+	});
+}
+async function writeFiles() {
+    const folder = dirHandle;
+    if (!folder) return;
+    try {
+		for (const [name, text] of [['decisions.json', exportJson()], ['decisions.md', exportMd()]]) {
+			const w = await (await folder.getFileHandle(name, { create: true })).createWritable(); await w.write(text); await w.close();
+		}
+		status('записано в папку «' + folder.name + '» ' + new Date().toLocaleTimeString(), 'ok');
+	} catch (e) { status('запись в папку не удалась: ' + e.message + '. Прогресс в браузере цел.', 'bad'); }
+}
+// Before writing, take any decision the folder already holds for this deck that the browser lacks (another machine, cleared storage).
+async function useFolder(handle) {
+    const current=deck;
+    let existing;
+    try {
+        existing = JSON.parse(await (await (await handle.getFileHandle('decisions.json')).getFile()).text());
+        if (current !== deck) return;
+        if (existing.deck?.id !== deck.id || !compatible(existing))
+            return status('В папке решения другой версии. Выберите новую папку.', 'bad');
+    } catch (e) {
+        if (e.name !== 'NotFoundError') return status('Не удалось проверить решения. Выберите пустую папку.', 'bad');
+        try {
+            await handle.getFileHandle('decisions.md');
+            return status('В папке уже есть decisions.md. Выберите пустую папку.', 'bad');
+        } catch (error) { if (error.name !== 'NotFoundError') return status('Нет доступа к папке.', 'bad'); }
+    }
+    if (current !== deck) return;
+    if (existing) {
+        const missing=existing.decisions.filter(r=>!dec[r.id]);
+        if (missing.length) importDecisions({...existing,decisions:missing});
+        if (existing.decisions.some(r=>r.verdict!=='undecided' && (r.verdict!==dec[r.id]?.v ||
+            r.replacement!==resolved(deck.items.find(it=>it.id===r.id)).replacement ||
+            (r.note||'')!==(dec[r.id]?.note||'') || (r.rule||'')!==(dec[r.id]?.rule||'') ||
+            JSON.stringify(r.exclude||[])!==JSON.stringify(dec[r.id]?.ex||[]))) &&
+            !confirm('В папке есть другие решения. Заменить их текущими?')) return;
+    }
+    dirHandle=handle;
+    $('#bAuto').textContent='Папка: '+handle.name;
+    try { await idb('readwrite', s => s.put(handle, key())); } catch {}
+    if (current===deck) await writeFiles();
+}
+async function restoreFolder() {
+	dirHandle = null; status('');
+	$('#bAuto').hidden = !window.showDirectoryPicker;
+	if (!window.showDirectoryPicker) return status('этот браузер не пишет в папку: прогресс в браузере, файлы скачиваются кнопками');
+	$('#bAuto').textContent = 'Папка для решений';
+	const current=deck; let h; try { h = await idb('readonly', s => s.get(key())); } catch {}
+	if (!h || current!==deck) return;
+	if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') return useFolder(h);
+	$('#bAuto').textContent = 'Продолжить запись в «' + h.name + '»'; $('#bAuto').dataset.resume = '1'; $('#bAuto')._handle = h;
+	status('нажми, чтобы снова писать в папку (браузер спросит разрешение)', 'bad');
+}
+function resolved(it) {
+	const d = dec[it.id] || {};
+	return { id: it.id, version: fingerprint(it), source: it.source, group: it.group, where: it.where, current: it.current, verdict: d.v || 'undecided',
+		option: d.v === 'accept' ? d.opt + 1 : undefined,
+		replacement: d.v === 'accept' ? it.options[d.opt]?.text : d.v === 'custom' ? d.text : undefined, note: d.note, rule: d.rule,
+		exclude: d.ex?.length ? d.ex : undefined,
+		members: it.members?.map(m => { const out = d.ex?.includes(m.id), take = d.v === 'accept' && !out && m.options[d.opt] !== m.old;
+			return { id: m.id, where: m.where, current: m.old, verdict: !d.v ? 'undecided' : out || (d.v === 'accept' && !take) ? 'keep' : d.v,
+				replacement: take ? m.options[d.opt] : !out && d.v === "custom" ? d.text : undefined }; }) };
+}
+function exportJson() {
+	return JSON.stringify({ deck: { id: deck.id, title: deck.title }, exported: new Date().toISOString(), decisions: deck.items.map(resolved) }, null, '\t');
+}
+function exportMd() {
+	const all = deck.items.map(resolved), by = v => all.filter(r => r.verdict === v);
+	const fence = s => '```\n' + String(s ?? '').replace(/```/g, "'''") + '\n```\n';
+	const change = [...by('accept'), ...by('custom')];
+	let md = `# Решения: ${deck.title || deck.id}\n\nЗаменить ${change.length}, автор пишет сам ${by('mine').length}, оставить ${by('keep').length}, не решено ${by('undecided').length}.\n\n## Заменить\n\n`;
+	for (const r of change) {
+		if (!r.members) { md += `### ${r.id}\n\nГде: ${r.where || ''}\n\nБыло:\n${fence(r.current)}\nСтало:\n${fence(r.replacement)}${r.note ? '\nЗаметка: ' + r.note + '\n' : ''}\n`; continue; }
+		md += `### ${r.id}\n\n${r.verdict === 'custom' ? 'Свой текст для всей группы:\n' + fence(r.replacement) + '\n' : ''}${r.note ? 'Заметка: ' + r.note + '\n\n' : ''}`;
+		for (const m of r.members) md += m.replacement != null ? `#### ${m.id}\n\nГде: ${m.where}\n\nБыло:\n${fence(m.current)}\nСтало:\n${fence(m.replacement)}\n` : `- ${m.id} (${m.where}): не трогать\n\n`;
+	}
+	md += '## Правила от автора\n\n' + all.filter(x => x.rule).map(x => `- ${x.id}: ${x.rule}`).join('\n') + '\n\n## Автор пишет сам\n\n';
+	for (const r of by('mine')) md += `### ${r.id}\n\nГде: ${r.where || ''}\n\nСейчас:\n${fence(r.current)}${r.note ? '\nЗаметка: ' + r.note + '\n' : ''}\n`;
+	md += '## Оставить как есть\n\n' + by('keep').map(r => `- ${r.id}${r.note ? ': ' + r.note : ''}`).join('\n') + '\n\n## Не решено\n\n' + by('undecided').map(r => '- ' + r.id).join('\n') + '\n';
+	return md;
+}
+function download(name, text) {
+	const a = el('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+function compatible(j) {
+    return Array.isArray(j.decisions) && new Set(j.decisions.map(r=>r.id)).size===j.decisions.length && j.decisions.every(r=>{
+        const it=deck.items.find(x=>x.id===r.id);
+        return it && r.version===fingerprint(it) && r.where===it.where && r.current===it.current &&
+          ['accept','custom','keep','mine','undecided'].includes(r.verdict) &&
+          (r.verdict!=='accept'||(Number.isInteger(r.option)&&it.options[r.option-1]&&it.options[r.option-1].text===r.replacement)) &&
+          (r.verdict!=='custom'||typeof r.replacement==='string'&&r.replacement.trim()) &&
+          (!r.exclude||Array.isArray(r.exclude)&&r.exclude.every(id=>it.members?.some(m=>m.id===id)));
+    });
+}
+function importDecisions(j) {
+	if (j.deck?.id !== deck.id || !compatible(j)) return alert('Решения относятся к другой колоде или версии. Импорт отменён.');
+	for (const r of j.decisions) {
+		const it = deck.items.find(x => x.id === r.id); if (!it) continue;
+		const d = {}; if (r.note) d.note = r.note; if (r.rule) d.rule = r.rule;
+		if (r.exclude?.length) d.ex = r.exclude;
+		if (r.verdict === 'accept') { d.v = 'accept'; d.opt = r.option - 1; }
+		else if (r.verdict === 'custom') { d.v = 'custom'; d.text = r.replacement; }
+		else if (r.verdict !== 'undecided') d.v = r.verdict;
+		if (Object.keys(d).length) dec[it.id] = d; else delete dec[it.id];
+	}
+	save(); applyFilter();
+}
+async function openFile(f) {
+	let j; try { j = JSON.parse(await f.text()); } catch { return alert('Не JSON: ' + f.name); }
+	if (Array.isArray(j.decisions)) deck ? ((!Object.keys(dec).length || confirm('Заменить текущие решения данными из файла?')) && importDecisions(j)) : alert('Сначала открой колоду, потом файл решений.');
+	else loadDeck(j);
+}
+// Pictures of an item: its images[] plus any "Frame: path.png" line in its note.
+function images(it) {
+	const out = [...(it.images || [])];
+	for (const m of String(it.note || '').matchAll(/\b(?:Frames?|Image|Screenshot):\s*([^\s,;]+\.(?:png|jpe?g|gif|webp))/gi)) out.push(m[1]);
+	return [...new Set(out)];
+}
+
+// Word diff: removed words struck, added words lit. Skipped for very long pairs.
+function diff(a, b) {
+	const tok = s => s.match(/\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu) || [], A = tok(a), B = tok(b), n = A.length, m = B.length;
+	if (!n || !m || n * m > 400000 || a === b) return null;
+	const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+	for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+	// No shared word: the option is an action ("remove", "keep") or a full rewrite, and a diff is noise.
+	if (!L[0][0] || !A.some((t, k) => /[\p{L}\p{N}_]/u.test(t) && B.includes(t))) return null;
+	const out = el('div', 'd'); let i = 0, j = 0;
+	const put = (tag, s) => { const last = out.lastChild; if (last && last.nodeName === (tag ? tag.toUpperCase() : '#text')) last.textContent += s; else out.append(tag ? el(tag, '', s) : document.createTextNode(s)); };
+	while (i < n || j < m) {
+		if (i < n && j < m && A[i] === B[j]) { put('', A[i]); i++; j++; }
+		else if (j < m && (i === n || L[i][j + 1] > L[i + 1][j])) put('ins', B[j++]);
+		else put('del', A[i++]);
+	}
+	return out;
+}
+
+$('#bOpen').onclick = () => $('#file').click();
+$('#file').onchange = e => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ''; };
+document.ondragover = e => e.preventDefault();
+document.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]); };
+$('#bRules').onclick = () => { if(!deck) return; const dl = $('#rules'); dl.replaceChildren(el('h3', '', 'Правила ведения текста, ' + deck.rules.length), ...deck.rules.map(ruleBox)); dl.showModal(); };
+$('#rules').onclick = e => { if (e.target.id === 'rules') e.target.close(); };
+$('#shot').onclick = () => $('#shot').close();
+$('#bJson').onclick = () => deck && download('decisions.json', exportJson());
+$('#bMd').onclick = () => deck && download('decisions.md', exportMd());
+$('#bAuto').onclick = async () => {
+	if (!deck) return;
+	const b = $('#bAuto');
+	try {
+		if (b.dataset.resume && await b._handle.requestPermission({ mode: 'readwrite' }) === 'granted') { delete b.dataset.resume; return useFolder(b._handle); }
+		delete b.dataset.resume;
+		await useFolder(await showDirectoryPicker({ id: 'review-deck', mode: 'readwrite' }));
+	} catch (e) { if (e.name !== 'AbortError') status('папка не выбрана: ' + e.message, 'bad'); }
+};
+$('#bBatch').onclick = () => {
+	const todo = view.filter(it => !dec[it.id]?.v && it.options.length);
+	if (!todo.length || !confirm(`Взять вариант 1 в ${todo.length} нерешённых пунктах этого фильтра?`)) return;
+	for (const it of todo) dec[it.id] = { ...(dec[it.id] || {}), v: 'accept', opt: 0, t: Date.now() };
+	save(); applyFilter();
+};
+for (const s of ['#fStatus', '#fSource', '#fGroup', '#fTag']) $(s).onchange = () => applyFilter();
+$('#fText').oninput = () => applyFilter();
+document.onkeydown = e => {
+	if (!deck || document.querySelector('dialog[open]')) return;
+	const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.nodeName);
+	if (e.key === 'Escape') return e.target.blur();
+	if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); return saveCustom(); }
+	if (typing) return;
+	if (e.ctrlKey && e.code === 'KeyZ') { const u = undo.pop(); if (u) { if (u[1]) dec[u[0]] = u[1]; else delete dec[u[0]]; save(); const i = view.findIndex(x => x.id === u[0]); if (i >= 0) cur = i; render(); } return; }
+	if (e.ctrlKey || e.altKey || e.metaKey) return;
+	const it = view[cur]; let hit = true;
+	const digit = /^(Digit|Numpad)[1-9]$/.test(e.code) ? +e.code.slice(-1) : /^[1-9]$/.test(e.key) ? +e.key : 0;
+	if (digit) { if (it?.options[digit - 1]) decide('accept', digit - 1); }
+	else if (e.code === 'KeyE') { const ta = $('#custom'); if (ta) { if (!ta.value) ta.value = it.options[0]?.text ?? it.current ?? ''; ta.focus(); } }
+	else if (e.code === 'KeyK') decide('keep');
+	else if (e.code === 'KeyM') decide('mine');
+	else if (e.code === 'KeyU') decide(null);
+	else if (e.code === 'KeyN') $('#note')?.focus();
+	else if (e.code === 'KeyR') $('#rule')?.focus();
+	else if (e.code === 'KeyD') { showDiff = !showDiff; render(); }
+	else if (e.code === 'ArrowRight' || e.code === 'KeyL') move(1);
+	else if (e.code === 'ArrowLeft' || e.code === 'KeyJ') move(-1);
+	else if (e.code === 'Space') nextTodo();
+	else if (e.key === '/') $('#fText').focus();
+	else hit = false;
+	if (hit) e.preventDefault();
+};
+const embedded = JSON.parse($('#deck').textContent);
+if (embedded) loadDeck(embedded);
+</script>
+</body>
+</html>

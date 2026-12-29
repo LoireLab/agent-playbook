@@ -1,0 +1,23 @@
+{
+  "cmd": [
+    "{python}",
+    "examples/workload.py"
+  ],
+  "axes": {
+    "size": [
+      20000,
+      40000
+    ]
+  },
+  "roles": [
+    "novice",
+    "expert"
+  ],
+  "repeat": 3,
+  "warmup": 1,
+  "timeout": 15,
+  "idle": 10,
+  "sample": 0.06,
+  "expect": "DONE",
+  "deterministic": true
+}

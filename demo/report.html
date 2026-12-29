@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Результаты проверки</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1140px;margin:auto;padding:35px 5%;font:16px/1.55 "Segoe UI",Arial,sans-serif;color:#152f29;background:#f8f8f3}
+h1,h2,p{margin:0}h1{font:normal clamp(31px,4vw,47px)/1.2 Georgia,serif;letter-spacing:-.035em;margin:12px 0}h2{font-size:20px;margin:24px 0 8px}
+h3{font-size:16px;margin:16px 0 6px}
+small,.dim,.meta{color:#48615b;font-size:14px}
+header,.controls,summary,.decision{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}
+#mode{font:600 14px Consolas,monospace;letter-spacing:.06em;color:#15594e}
+button,select,input,textarea,.button{border:1px solid #c6cec6;font:inherit;background:#fff;color:inherit;padding:9px 13px;border-radius:9px;min-width:0;max-width:100%}
+button,select,summary,.button{cursor:pointer}button:hover,select:hover,.button:hover{border-color:#166354}
+button{background:#193731;color:white;font-size:15px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.stat{border-radius:14px;text-align:left;padding:14px 18px;background:white;border:1px solid #dce1d9}
+.stat strong{display:block;font:36px Georgia,serif}
+.pass{color:#10634d}.bad{color:#a3341c}.warn,#warning{color:#864307}
+#warning{margin-top:8px}
+#meter{display:flex;height:8px;border-radius:20px;overflow:hidden;gap:2px}
+#meter span{flex:1;background:#247d65}#meter .err{background:#ca4b20}#meter .stop{background:#ba7b20}
+.controls{margin:25px 0 14px}
+.controls input{flex:auto}
+details{margin:10px 0;background:white;border:1px solid #dce1d9;border-radius:12px;overflow-wrap:anywhere}
+summary{padding:17px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font-size:22px;line-height:1}details[open]>summary:after{content:'−'}
+summary strong{flex:1;min-width:150px}
+.status{font:bold 13px Consolas,monospace;background:#e2f1e9;padding:6px 9px;border-radius:6px}
+.bad.status{background:#fbe7e0}.warn.status{background:#fcf1d8}
+.panel{padding:0 20px 20px}
+pre{border-radius:10px;overflow:auto;max-height:375px;background:#172f2b;color:#eef5ee;padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 Consolas,monospace}
+img{max-width:100%;border:1px solid #c6cec6;border-radius:9px;cursor:zoom-in}
+dialog{max-width:96vw;border:0;border-radius:12px}dialog img{max-height:85vh;cursor:zoom-out}
+dialog::backdrop{background:#172f2baa}
+.decision{border-top:1px solid #dce1d9;margin-top:17px;padding-top:15px}
+textarea{flex:auto}
+footer{margin-top:22px;padding-top:20px;border-top:1px solid #d3d8ce}
+#counts{margin-bottom:8px}#compare{white-space:pre-wrap}
+@media(max-width:680px){body{padding:20px 4%}#stats{grid-template-columns:1fr 1fr;gap:7px}.controls>*{width:100%}summary{gap:9px;padding:14px}summary strong{flex-basis:65%}summary:after{margin-left:auto}textarea{width:100%}.panel{padding:0 13px 16px}}
+</style>
+<header><span id="mode"></span><button id="json">Скачать run.json</button></header>
+<h1 id="title"></h1><div class="meta" id="provenance"></div><p id="warning" role="alert"></p>
+<section id="stats"></section><div id="meter" aria-hidden="true"></div>
+<div class="controls"><input id="query" type="search" placeholder="Поиск по названию и логам" aria-label="Поиск">
+<select id="filter" aria-label="Статус"><option value="">Все результаты</option><option value="issues">Все проблемы</option><option>PASS</option><option>FAIL</option><option>TIMEOUT</option><option>BLOCKED</option><option value="pending">Без решения</option></select>
+<button id="expand">Раскрыть все</button><button id="load">Сравнить с run.json</button><input type="file" accept=".json" hidden id="file"></div>
+<p id="compare" role="status"></p><p class="dim" id="counts"></p><section id="list"></section>
+<footer><p>Замечания проверяющего хранятся в этом браузере и не меняют результат тестов. Для передачи скачайте отдельный файл.</p><div class="controls"><button id="notes">Скачать решения</button><span id="saved" role="status"></span></div><small>Длительность показывает время команд. Для сравнения скорости нужны одинаковые условия и повторы. Перед пересылкой проверьте логи и вложения.</small></footer>
+<dialog id="zoom"></dialog>
+<script id="data" type="application/json">{
+  "run": {
+    "schema": 1,
+    "project": "Выгрузка заказов",
+    "id": "20261229T165053546284Z",
+    "head": "db8f976471496ab6ea76032dfd8e4d338b336ab4",
+    "dirty": false,
+    "mode": "batch",
+    "platform": "Windows",
+    "python": "3.12.10",
+    "runner": "cfc03d95f77c55dbf44b74a59a7eb544371b53b568ce33a9067359bdc90602f7",
+    "cases": [
+      "labels",
+      "filtered",
+      "empty",
+      "all"
+    ],
+    "repeat": 1,
+    "replay": null,
+    "checks": {
+      "labels": {
+        "title": "Подписи действий",
+        "cmd": [
+          "{python}",
+          "demo/check.py",
+          "labels"
+        ],
+        "expect": "OK labels",
+        "timeout": 20,
+        "paths": [
+          "demo/labels.json"
+        ]
+      },
+      "filtered": {
+        "title": "Только оплаченные заказы",
+        "cmd": [
+          "{python}",
+          "demo/check.py",
+          "filtered"
+        ],
+        "expect": "OK filtered",
+        "timeout": 20,
+        "paths": [
+          "demo/orders.py",
+          "demo/check.py"
+        ],
+        "artifacts": [
+          "orders.csv"
+        ]
+      },
+      "empty": {
+        "title": "Пустой отбор",
+        "cmd": [
+          "{python}",
+          "demo/check.py",
+          "empty"
+        ],
+        "expect": "OK empty",
+        "timeout": 20,
+        "paths": [
+          "demo/orders.py",
+          "demo/check.py"
+        ],
+        "artifacts": [
+          "orders.csv"
+        ]
+      },
+      "all": {
+        "title": "Выгрузка без фильтра",
+        "cmd": [
+          "{python}",
+          "demo/check.py",
+          "all"
+        ],
+        "expect": "OK all",
+        "timeout": 20,
+        "paths": [
+          "demo/orders.py",
+          "demo/check.py"
+        ],
+        "artifacts": [
+          "orders.csv"
+        ]
+      }
+    },
+    "results": [
+      {
+        "case": "labels",
+        "iteration": 1,
+        "title": "Подписи действий",
+        "status": "PASS",
+        "log": "1-labels/output.log",
+        "artifacts": [],
+        "reason": "",
+        "exit": 0,
+        "seconds": 0.063
+      },
+      {
+        "case": "filtered",
+        "iteration": 1,
+        "title": "Только оплаченные заказы",
+        "status": "PASS",
+        "log": "1-filtered/output.log",
+        "artifacts": [
+          "1-filtered/orders.csv"
+        ],
+        "reason": "",
+        "exit": 0,
+        "seconds": 0.047
+      },
+      {
+        "case": "empty",
+        "iteration": 1,
+        "title": "Пустой отбор",
+        "status": "PASS",
+        "log": "1-empty/output.log",
+        "artifacts": [
+          "1-empty/orders.csv"
+        ],
+        "reason": "",
+        "exit": 0,
+        "seconds": 0.047
+      },
+      {
+        "case": "all",
+        "iteration": 1,
+        "title": "Выгрузка без фильтра",
+        "status": "PASS",
+        "log": "1-all/output.log",
+        "artifacts": [
+          "1-all/orders.csv"
+        ],
+        "reason": "",
+        "exit": 0,
+        "seconds": 0.047
+      }
+    ],
+    "status": "PASS",
+    "reason": ""
+  },
+  "files": {
+    "1-labels/output.log": {
+      "text": "export Скачать CSV\r\nclear Сбросить фильтр\r\npaid Оплаченные (шт.)\r\ncancelled Отменённые (шт.)\r\nOK labels\r\n"
+    },
+    "1-filtered/output.log": {
+      "text": "Expected [1, 2], got [1, 2]\r\nOK filtered\r\n"
+    },
+    "1-filtered/orders.csv": {
+      "text": "id,status\r\n1,paid\r\n2,paid\r\n"
+    },
+    "1-empty/output.log": {
+      "text": "Expected [], got []\r\nOK empty\r\n"
+    },
+    "1-empty/orders.csv": {
+      "text": "id,status\r\n"
+    },
+    "1-all/output.log": {
+      "text": "Expected [1, 2, 3], got [1, 2, 3]\r\nOK all\r\n"
+    },
+    "1-all/orders.csv": {
+      "text": "id,status\r\n1,paid\r\n2,paid\r\n3,cancelled\r\n"
+    }
+  }
+}
+</script>
+<script>
+'use strict';
+const {run,files}=JSON.parse(document.getElementById('data').textContent);
+const $=s=>document.querySelector(s), rows=run.results;
+function make(tag,text='',cls=''){const e=document.createElement(tag);e.textContent=text;e.className=cls;return e}
+function download(name,data){
+ const a=make('a'); a.download=name;
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+const key='qa-notes:'+run.project+':'+run.id;
+let notes={},reference=null,expanded=false;
+try{notes=JSON.parse(localStorage.getItem(key))||{}}catch{}
+const id=r=>r.case+'#'+r.iteration;
+const kind=r=>r.status==='PASS'?'pass':r.status==='BLOCKED'?'warn':'bad';
+const duration=n=>n.toFixed(3).replace('.',',')+' с';
+const count=k=>rows.filter(r=>kind(r)===k).length;
+$('#mode').textContent='QA   /   '+run.mode.toUpperCase()+'   /   '+run.status;
+$('#title').textContent=run.project;
+document.title=run.project+' · QA · '+run.status;
+$('#provenance').textContent=[run.id,run.head?run.head.slice(0,12)+(run.dirty?' + локальные изменения':''):'без версии Git',run.platform,'Python '+run.python].join('   /   ');
+$('#warning').textContent=run.reason||'';
+for(const [label,n,cls] of [['Прошли',count('pass'),'pass'],['Сбои и тайм-ауты',count('bad'),'bad'],['Заблокированы',count('warn'),'warn'],['Время команд',duration(rows.reduce((a,r)=>a+r.seconds,0)),'']]){
+ const card=make('div','','stat');card.append(make('strong',n,cls),make('span',label,'dim'));$('#stats').append(card)
+}
+for(const r of rows)$('#meter').append(make('span','',r.status==='PASS'?'':r.status==='BLOCKED'?'stop':'err'));
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(notes));$('#saved').textContent='Сохранено в браузере'}
+ catch{$('#saved').textContent='Для сохранения скачайте решения'}
+}
+function render(){
+ const filter=$('#filter').value,q=$('#query').value.toLowerCase().trim(),list=$('#list');
+ list.replaceChildren();
+ for(const r of rows){
+  const k=id(r),note=notes[k]||{decision:'pending',note:''};
+  if(filter==='issues'?r.status==='PASS':filter==='pending'?note.decision!=='pending':filter&&r.status!==filter)continue;
+  if(![r.case,r.reason,r.title,files[r.log]?.text,note.note].join(' ').toLowerCase().includes(q))continue;
+  const d=make('details'),sum=make('summary'),box=make('div','','panel');
+  d.open=expanded||r.status!=='PASS'&&!window.manualFold;
+  sum.append(make('span',r.status,'status '+kind(r)),make('strong',r.title),make('span',duration(r.seconds),'dim'));
+  box.append(make('p',k+'   /   Код возврата '+(r.exit??'—'),'dim'));
+  if(r.reason)box.append(make('p',r.reason,kind(r)));
+  if(reference){
+   const previous=reference.results.find(x=>id(x)===k),match=JSON.stringify(reference.checks[r.case])===JSON.stringify(run.checks[r.case]);
+   box.append(make('p',previous?'Было '+previous.status+' за '+duration(previous.seconds)+' → '+r.status+' за '+duration(r.seconds)+(match?'':' · изменились условия'):'Новый сценарий',match?'':'warn'));
+  }
+  const spec=run.checks[r.case];
+  box.append(make('h3','Команда и критерий'),make('pre',JSON.stringify(spec.cmd)+'\nКод 0'+(spec.expect?' и строка «'+spec.expect+'»':'')+' · лимит '+(spec.timeout||180)+' с'));
+  for(const name of [r.log,...r.artifacts]){
+   const f=files[name];
+   box.append(make('h3',name));
+   if(f?.image){const im=make('img');im.src=f.image;im.alt=name;im.onclick=()=>{$('#zoom').replaceChildren(im.cloneNode());$('#zoom').showModal()};box.append(im)}
+   else if(f)box.append(make('pre',f.text||'Пустой вывод'));
+   else box.append(make('small','Файл доступен в папке запуска.'));
+  }
+  const actions=make('div','','decision'),select=make('select'),ta=make('textarea');
+  select.setAttribute('aria-label','Решение по '+k);ta.setAttribute('aria-label','Заметка по '+k);
+  for(const [v,label] of [['pending','Без решения'],['seen','Проверено'],['fix','На доработку'],['question','Нужны данные']])select.add(new Option(label,v));
+  select.value=note.decision;ta.value=note.note;ta.placeholder='Наблюдение или следующий шаг';ta.rows=2;
+  ta.oninput=select.onchange=()=>{notes[k]={decision:select.value,note:ta.value};save();if(filter==='pending'&&select.value!=='pending')render()};
+  actions.append(select,ta);box.append(actions);d.append(sum,box);list.append(d);
+ }
+ $('#counts').textContent='Показано '+list.childElementCount+' из '+rows.length;
+}
+$('#query').oninput=$('#filter').onchange=render;
+$('#expand').onclick=()=>{expanded=!expanded;window.manualFold=true;$('#expand').textContent=expanded?'Свернуть все':'Раскрыть все';render()};
+$('#notes').onclick=()=>download('qa-decisions.json',{project:run.project,id:run.id,head:run.head,rows:rows.map(r=>({id:id(r),status:r.status,...(notes[id(r)]||{decision:'pending',note:''})}))});
+$('#json').onclick=()=>download('run.json',run);
+$('#zoom').onclick=()=>$('#zoom').close();
+$('#load').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ try{
+  const a=JSON.parse(await file.text());
+  if(a.schema!==1||a.project!==run.project||!a.checks||!Array.isArray(a.results)||a.results.some(r=>!Number.isFinite(r.seconds)||!r.case||!a.checks[r.case]))throw Error();
+  const by=new Map(a.results.map(r=>[id(r),r])),now=new Set(rows.map(id));
+  const reg=rows.filter(r=>by.get(id(r))?.status==='PASS'&&r.status!=='PASS');
+  const lost=[...by.keys()].filter(k=>!now.has(k));
+  const changed=rows.filter(r=>by.has(id(r))&&JSON.stringify(a.checks[r.case])!==JSON.stringify(run.checks[r.case]));
+  reference=a;
+  $('#compare').textContent='База '+a.id+' · перешли из PASS в сбой или блокировку: '+(reg.map(id).join(', ')||'нет')+' · отсутствуют: '+(lost.join(', ')||'нет')+' · изменены проверки: '+(changed.map(id).join(', ')||'нет')+(a.runner!==run.runner?' · другая версия инструмента':'')+(a.status==='RUNNING'?' · неполный прогон':'');
+  expanded=true;$('#expand').textContent='Свернуть все';render()
+ }catch{reference=null;$('#compare').textContent='Проверьте формат run.json и название проекта.';render()}
+};
+render();
+</script></html>

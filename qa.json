@@ -1,0 +1,82 @@
+{
+  "project": "Выгрузка заказов",
+  "quick": [
+    "labels"
+  ],
+  "full": [
+    "labels",
+    "filtered",
+    "empty",
+    "all"
+  ],
+  "queue": {
+    "count": 3,
+    "minutes": 30
+  },
+  "cases": {
+    "labels": {
+      "title": "Подписи действий",
+      "cmd": [
+        "{python}",
+        "demo/check.py",
+        "labels"
+      ],
+      "expect": "OK labels",
+      "timeout": 20,
+      "paths": [
+        "demo/labels.json"
+      ]
+    },
+    "filtered": {
+      "title": "Только оплаченные заказы",
+      "cmd": [
+        "{python}",
+        "demo/check.py",
+        "filtered"
+      ],
+      "expect": "OK filtered",
+      "timeout": 20,
+      "paths": [
+        "demo/orders.py",
+        "demo/check.py"
+      ],
+      "artifacts": [
+        "orders.csv"
+      ]
+    },
+    "empty": {
+      "title": "Пустой отбор",
+      "cmd": [
+        "{python}",
+        "demo/check.py",
+        "empty"
+      ],
+      "expect": "OK empty",
+      "timeout": 20,
+      "paths": [
+        "demo/orders.py",
+        "demo/check.py"
+      ],
+      "artifacts": [
+        "orders.csv"
+      ]
+    },
+    "all": {
+      "title": "Выгрузка без фильтра",
+      "cmd": [
+        "{python}",
+        "demo/check.py",
+        "all"
+      ],
+      "expect": "OK all",
+      "timeout": 20,
+      "paths": [
+        "demo/orders.py",
+        "demo/check.py"
+      ],
+      "artifacts": [
+        "orders.csv"
+      ]
+    }
+  }
+}

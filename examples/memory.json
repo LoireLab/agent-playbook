@@ -1,0 +1,6 @@
+{
+  "cmd": ["{python}", "examples/cycles.py"],
+  "axes": {"retain": [false, true]},
+  "repeat": 2, "sample": 0.05, "timeout": 10,
+  "expect": "DONE", "deterministic": true
+}

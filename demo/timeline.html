@@ -1,0 +1,736 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обзор результатов</title><style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;color:#19372f;background:#f8f8f2;max-width:1420px;margin:3% auto;padding:0 4%}
+h1{font:normal clamp(32px,4vw,48px)/1.1 Georgia;letter-spacing:-.035em;margin:.5em 0}
+p{white-space:pre-wrap;overflow-wrap:anywhere}small,th{color:#446459}#tools{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0;align-items:center}
+input,select,button{padding:10px;border:1px solid #bdcfc7;background:white;border-radius:8px;color:inherit;font:inherit;max-width:100%}
+input{flex:auto;min-width:100px}button{cursor:pointer}button:hover{border-color:#166354}
+#rows{overflow:auto;max-height:60vh;border-radius:14px;background:white}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+th{position:sticky;top:0;background:#e3eee4;cursor:pointer;white-space:nowrap}
+th,td{padding:11px 13px;border-bottom:1px solid #e3e9e3;vertical-align:top;min-width:80px;max-width:365px;overflow-wrap:anywhere}
+td{white-space:pre-wrap}tr:hover,tr.mark{background:#fff0dc}tr{cursor:pointer}
+#plot{display:flex;height:145px;gap:2px;align-items:flex-end;background:white;border-radius:13px;padding:12px;overflow:auto}
+#plot button{flex:1;min-width:7px;padding:0;background:#31796a;border:none;border-radius:4px 4px 0 0}
+#plot button:hover,#plot .mark{background:#ce592a}
+[hidden]{display:none!important}#detail{white-space:pre-wrap;overflow-wrap:anywhere;background:#153b33;color:white;padding:14px;border-radius:12px}
+</style>
+<small>AGENT PLAYBOOK &nbsp; / &nbsp; ОТЧЁТ</small><h1></h1><p id="summary"></p><div id="plot"></div>
+<div id="tools"><input type="search" placeholder="Поиск по всем полям" aria-label="Поиск"><select aria-label="Показатель"></select><button id="reset">Сбросить</button><button id="export">Скачать выборку</button><span id="count"></span></div>
+<div id="rows"><table><thead></thead><tbody></tbody></table></div><pre id="detail" hidden></pre>
+<script type="application/json" id="data">{
+  "title": "События",
+  "rows": [
+    {
+      "сек": 0.0,
+      "RSS МБ": 1.621,
+      "байты": 0,
+      "Прогон": "group-3",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.0,
+      "rows": 5000,
+      "sum": 12497500,
+      "Прогон": "group-3",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.047,
+      "rows": 10000,
+      "sum": 49995000,
+      "Прогон": "group-3",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.062,
+      "RSS МБ": 11.426,
+      "байты": 60,
+      "Прогон": "group-3",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.079,
+      "rows": 15000,
+      "sum": 112492500,
+      "Прогон": "group-3",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.125,
+      "RSS МБ": 11.426,
+      "байты": 123,
+      "Прогон": "group-3",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.125,
+      "rows": 20000,
+      "sum": 199990000,
+      "Прогон": "group-3",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.171,
+      "RSS МБ": 11.426,
+      "байты": 251,
+      "Прогон": "group-3",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.0,
+      "RSS МБ": 1.629,
+      "байты": 0,
+      "Прогон": "group-3",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.016,
+      "rows": 5000,
+      "sum": 12497500,
+      "Прогон": "group-3",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.062,
+      "RSS МБ": 11.707,
+      "байты": 0,
+      "Прогон": "group-3",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.063,
+      "rows": 10000,
+      "sum": 49995000,
+      "Прогон": "group-3",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.094,
+      "rows": 15000,
+      "sum": 112492500,
+      "Прогон": "group-3",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.125,
+      "RSS МБ": 11.715,
+      "байты": 125,
+      "Прогон": "group-3",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.141,
+      "rows": 20000,
+      "sum": 199990000,
+      "Прогон": "group-3",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.171,
+      "RSS МБ": 11.715,
+      "байты": 189,
+      "Прогон": "group-3",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.0,
+      "RSS МБ": 1.629,
+      "байты": 0,
+      "Прогон": "group-4",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.016,
+      "rows": 10000,
+      "sum": 49995000,
+      "Прогон": "group-4",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.063,
+      "rows": 20000,
+      "sum": 199990000,
+      "Прогон": "group-4",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.078,
+      "RSS МБ": 11.66,
+      "байты": 0,
+      "Прогон": "group-4",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.11,
+      "rows": 30000,
+      "sum": 449985000,
+      "Прогон": "group-4",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.141,
+      "RSS МБ": 11.664,
+      "байты": 127,
+      "Прогон": "group-4",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.141,
+      "rows": 40000,
+      "sum": 799980000,
+      "Прогон": "group-4",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.203,
+      "RSS МБ": 11.664,
+      "байты": 190,
+      "Прогон": "group-4",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.0,
+      "RSS МБ": 1.609,
+      "байты": 0,
+      "Прогон": "group-4",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.0,
+      "rows": 10000,
+      "sum": 49995000,
+      "Прогон": "group-4",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.047,
+      "rows": 20000,
+      "sum": 199990000,
+      "Прогон": "group-4",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.078,
+      "RSS МБ": 11.414,
+      "байты": 61,
+      "Прогон": "group-4",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.079,
+      "rows": 30000,
+      "sum": 449985000,
+      "Прогон": "group-4",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.125,
+      "rows": 40000,
+      "sum": 799980000,
+      "Прогон": "group-4",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.141,
+      "RSS МБ": 11.414,
+      "байты": 125,
+      "Прогон": "group-4",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.203,
+      "RSS МБ": 11.414,
+      "байты": 253,
+      "Прогон": "group-4",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.0,
+      "RSS МБ": 1.617,
+      "байты": 0,
+      "Прогон": "group-5",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.031,
+      "rows": 10000,
+      "sum": 49995000,
+      "Прогон": "group-5",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.062,
+      "RSS МБ": 11.691,
+      "байты": 63,
+      "Прогон": "group-5",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.062,
+      "rows": 20000,
+      "sum": 199990000,
+      "Прогон": "group-5",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.109,
+      "rows": 30000,
+      "sum": 449985000,
+      "Прогон": "group-5",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.125,
+      "RSS МБ": 11.691,
+      "байты": 127,
+      "Прогон": "group-5",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.14,
+      "rows": 40000,
+      "sum": 799980000,
+      "Прогон": "group-5",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.187,
+      "RSS МБ": 11.691,
+      "байты": 254,
+      "Прогон": "group-5",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.0,
+      "RSS МБ": 1.617,
+      "байты": 0,
+      "Прогон": "group-5",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.015,
+      "rows": 10000,
+      "sum": 49995000,
+      "Прогон": "group-5",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.047,
+      "rows": 20000,
+      "sum": 199990000,
+      "Прогон": "group-5",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.062,
+      "RSS МБ": 11.398,
+      "байты": 63,
+      "Прогон": "group-5",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.094,
+      "rows": 30000,
+      "sum": 449985000,
+      "Прогон": "group-5",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.125,
+      "RSS МБ": 11.398,
+      "байты": 191,
+      "Прогон": "group-5",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.125,
+      "rows": 40000,
+      "sum": 799980000,
+      "Прогон": "group-5",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.187,
+      "RSS МБ": 11.398,
+      "байты": 255,
+      "Прогон": "group-5",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.0,
+      "RSS МБ": 1.617,
+      "байты": 0,
+      "Прогон": "group-6",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.016,
+      "rows": 5000,
+      "sum": 12497500,
+      "Прогон": "group-6",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.047,
+      "rows": 10000,
+      "sum": 49995000,
+      "Прогон": "group-6",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.062,
+      "RSS МБ": 11.688,
+      "байты": 62,
+      "Прогон": "group-6",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.094,
+      "rows": 15000,
+      "sum": 112492500,
+      "Прогон": "group-6",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.125,
+      "RSS МБ": 11.688,
+      "байты": 189,
+      "Прогон": "group-6",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.125,
+      "rows": 20000,
+      "sum": 199990000,
+      "Прогон": "group-6",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.187,
+      "RSS МБ": 11.688,
+      "байты": 253,
+      "Прогон": "group-6",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.0,
+      "RSS МБ": 1.617,
+      "байты": 0,
+      "Прогон": "group-6",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.031,
+      "rows": 5000,
+      "sum": 12497500,
+      "Прогон": "group-6",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.062,
+      "RSS МБ": 11.676,
+      "байты": 0,
+      "Прогон": "group-6",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.063,
+      "rows": 10000,
+      "sum": 49995000,
+      "Прогон": "group-6",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.11,
+      "rows": 15000,
+      "sum": 112492500,
+      "Прогон": "group-6",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.125,
+      "RSS МБ": 11.684,
+      "байты": 125,
+      "Прогон": "group-6",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.156,
+      "rows": 20000,
+      "sum": 199990000,
+      "Прогон": "group-6",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.187,
+      "RSS МБ": 11.684,
+      "байты": 188,
+      "Прогон": "group-6",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.0,
+      "RSS МБ": 1.617,
+      "байты": 0,
+      "Прогон": "group-7",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.016,
+      "rows": 5000,
+      "sum": 12497500,
+      "Прогон": "group-7",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.063,
+      "RSS МБ": 11.562,
+      "байты": 62,
+      "Прогон": "group-7",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.063,
+      "rows": 10000,
+      "sum": 49995000,
+      "Прогон": "group-7",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.11,
+      "rows": 15000,
+      "sum": 112492500,
+      "Прогон": "group-7",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.125,
+      "RSS МБ": 11.562,
+      "байты": 125,
+      "Прогон": "group-7",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.141,
+      "rows": 20000,
+      "sum": 199990000,
+      "Прогон": "group-7",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.188,
+      "RSS МБ": 11.562,
+      "байты": 252,
+      "Прогон": "group-7",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.0,
+      "RSS МБ": 1.621,
+      "байты": 0,
+      "Прогон": "group-7",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.0,
+      "rows": 5000,
+      "sum": 12497500,
+      "Прогон": "group-7",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.047,
+      "rows": 10000,
+      "sum": 49995000,
+      "Прогон": "group-7",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.063,
+      "RSS МБ": 11.414,
+      "байты": 60,
+      "Прогон": "group-7",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.078,
+      "rows": 15000,
+      "sum": 112492500,
+      "Прогон": "group-7",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.125,
+      "RSS МБ": 11.414,
+      "байты": 123,
+      "Прогон": "group-7",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.125,
+      "rows": 20000,
+      "sum": 199990000,
+      "Прогон": "group-7",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.188,
+      "RSS МБ": 11.414,
+      "байты": 251,
+      "Прогон": "group-7",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.015,
+      "RSS МБ": 1.523,
+      "байты": 0,
+      "Прогон": "group-8",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.031,
+      "rows": 10000,
+      "sum": 49995000,
+      "Прогон": "group-8",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.062,
+      "rows": 20000,
+      "sum": 199990000,
+      "Прогон": "group-8",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.078,
+      "RSS МБ": 11.445,
+      "байты": 63,
+      "Прогон": "group-8",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.109,
+      "rows": 30000,
+      "sum": 449985000,
+      "Прогон": "group-8",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.14,
+      "RSS МБ": 11.445,
+      "байты": 127,
+      "Прогон": "group-8",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.156,
+      "rows": 40000,
+      "sum": 799980000,
+      "Прогон": "group-8",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.203,
+      "RSS МБ": 11.445,
+      "байты": 255,
+      "Прогон": "group-8",
+      "Роль": "novice"
+    },
+    {
+      "сек": 0.0,
+      "rows": 10000,
+      "sum": 49995000,
+      "Прогон": "group-8",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.015,
+      "RSS МБ": 1.621,
+      "байты": 0,
+      "Прогон": "group-8",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.046,
+      "rows": 20000,
+      "sum": 199990000,
+      "Прогон": "group-8",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.078,
+      "RSS МБ": 11.711,
+      "байты": 61,
+      "Прогон": "group-8",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.093,
+      "rows": 30000,
+      "sum": 449985000,
+      "Прогон": "group-8",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.125,
+      "rows": 40000,
+      "sum": 799980000,
+      "Прогон": "group-8",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.14,
+      "RSS МБ": 11.711,
+      "байты": 189,
+      "Прогон": "group-8",
+      "Роль": "expert"
+    },
+    {
+      "сек": 0.203,
+      "RSS МБ": 11.711,
+      "байты": 253,
+      "Прогон": "group-8",
+      "Роль": "expert"
+    }
+  ],
+  "summary": "Найдите группу и роль, затем выберите точку. RSS относится к процессу команды.",
+  "plots": [
+    "сек",
+    "RSS МБ",
+    "байты",
+    "rows",
+    "sum"
+  ]
+}</script>
+<script>
+const $=q=>document.querySelector(q),d=JSON.parse($('#data').textContent),cols=[...new Set(d.rows.flatMap(Object.keys))],select=$('select'),input=$('input')
+const make=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;return el}
+document.title=$('h1').textContent=d.title;$('#summary').textContent=d.summary
+let sort='',dir=1,visible=[]
+select.hidden=!d.plots.length;for(const p of d.plots)select.add(new Option(p,p))
+function render(){
+ const q=input.value.toLowerCase().trim(),key=select.value
+ visible=d.rows.filter(x=>JSON.stringify(x).toLowerCase().includes(q))
+ if(sort)visible.sort((a,b)=>dir*(Number.isFinite(a[sort])&&Number.isFinite(b[sort])?a[sort]-b[sort]:String(a[sort]??'').localeCompare(String(b[sort]??''),'ru',{numeric:true})))
+ const head=make('tr','');$('thead').replaceChildren(head);$('tbody').replaceChildren();$('#detail').hidden=true
+ for(const c of cols){const th=make('th',c+(sort===c?dir>0?' ↑':' ↓':''));th.tabIndex=0;th.onclick=()=>{dir=c===sort?-dir:1;sort=c;render()};th.onkeydown=e=>{if(e.key==='Enter')th.click()};head.append(th)}
+ const plot=$('#plot');plot.hidden=!key;plot.replaceChildren()
+ const vals=visible.map(x=>x[key]).filter(Number.isFinite),max=vals.reduce((a,b)=>Math.max(a,Math.abs(b)),0)
+ $('#count').textContent=visible.length+' / '+d.rows.length+(key?' · максимум по модулю '+max:'')
+ for(const row of visible){
+  const tr=make('tr',''),bar=make('button','');tr.tabIndex=0
+  for(const c of cols){const v=row[c];const td=make('td',v==null?'—':typeof v==='object'?JSON.stringify(v):v)
+   if(d.title==='Группы сообщений'&&['Первая строка','Последняя'].includes(c)&&Number.isInteger(v)){
+    const link=make('a',v);link.href='lines.html#L'+v;link.target='_blank';link.rel='noopener';td.replaceChildren(link)
+   }
+   tr.append(td)}
+  tr.onclick=()=>{document.querySelectorAll('.mark').forEach(e=>e.classList.remove('mark'));tr.classList.add('mark');bar.classList.add('mark');$('#detail').hidden=false;$('#detail').textContent=JSON.stringify(row,null,2)}
+  tr.onkeydown=e=>{if(e.key==='Enter')tr.click()};$('tbody').append(tr)
+  if(key){bar.title=String(Object.values(row)[0])+' · '+key+' '+(row[key]??'—');bar.style.height=Number.isFinite(row[key])?Math.max(2,100*Math.abs(row[key])/(max||1))+'%':'1px';bar.onclick=()=>{tr.click();tr.scrollIntoView({block:'center'})};plot.append(bar)}
+ }
+}
+input.oninput=select.onchange=render;$('#reset').onclick=()=>{sort='';input.value='';render()}
+$('#export').onclick=()=>{const a=make('a','');a.href=URL.createObjectURL(new Blob([JSON.stringify(visible,null,2)],{type:'application/json'}));a.download='selection.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+render()
+</script></html>

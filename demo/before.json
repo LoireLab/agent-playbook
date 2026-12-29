@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "project": "Выгрузка заказов",
+  "id": "20261229T165050264282Z",
+  "head": "92185076beec619c860395574b943af5014631c0",
+  "dirty": false,
+  "mode": "batch",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "runner": "cfc03d95f77c55dbf44b74a59a7eb544371b53b568ce33a9067359bdc90602f7",
+  "cases": [
+    "labels",
+    "filtered",
+    "empty",
+    "all"
+  ],
+  "repeat": 1,
+  "replay": null,
+  "checks": {
+    "labels": {
+      "title": "Подписи действий",
+      "cmd": [
+        "{python}",
+        "demo/check.py",
+        "labels"
+      ],
+      "expect": "OK labels",
+      "timeout": 20,
+      "paths": [
+        "demo/labels.json"
+      ]
+    },
+    "filtered": {
+      "title": "Только оплаченные заказы",
+      "cmd": [
+        "{python}",
+        "demo/check.py",
+        "filtered"
+      ],
+      "expect": "OK filtered",
+      "timeout": 20,
+      "paths": [
+        "demo/orders.py",
+        "demo/check.py"
+      ],
+      "artifacts": [
+        "orders.csv"
+      ]
+    },
+    "empty": {
+      "title": "Пустой отбор",
+      "cmd": [
+        "{python}",
+        "demo/check.py",
+        "empty"
+      ],
+      "expect": "OK empty",
+      "timeout": 20,
+      "paths": [
+        "demo/orders.py",
+        "demo/check.py"
+      ],
+      "artifacts": [
+        "orders.csv"
+      ]
+    },
+    "all": {
+      "title": "Выгрузка без фильтра",
+      "cmd": [
+        "{python}",
+        "demo/check.py",
+        "all"
+      ],
+      "expect": "OK all",
+      "timeout": 20,
+      "paths": [
+        "demo/orders.py",
+        "demo/check.py"
+      ],
+      "artifacts": [
+        "orders.csv"
+      ]
+    }
+  },
+  "results": [
+    {
+      "case": "labels",
+      "iteration": 1,
+      "title": "Подписи действий",
+      "status": "PASS",
+      "log": "1-labels/output.log",
+      "artifacts": [],
+      "reason": "",
+      "exit": 0,
+      "seconds": 0.047
+    },
+    {
+      "case": "filtered",
+      "iteration": 1,
+      "title": "Только оплаченные заказы",
+      "status": "FAIL",
+      "log": "1-filtered/output.log",
+      "artifacts": [
+        "1-filtered/orders.csv"
+      ],
+      "reason": "Код возврата 1",
+      "exit": 1,
+      "seconds": 0.062
+    },
+    {
+      "case": "empty",
+      "iteration": 1,
+      "title": "Пустой отбор",
+      "status": "FAIL",
+      "log": "1-empty/output.log",
+      "artifacts": [
+        "1-empty/orders.csv"
+      ],
+      "reason": "Код возврата 1",
+      "exit": 1,
+      "seconds": 0.063
+    },
+    {
+      "case": "all",
+      "iteration": 1,
+      "title": "Выгрузка без фильтра",
+      "status": "PASS",
+      "log": "1-all/output.log",
+      "artifacts": [
+        "1-all/orders.csv"
+      ],
+      "reason": "",
+      "exit": 0,
+      "seconds": 0.047
+    }
+  ],
+  "status": "FAIL",
+  "reason": ""
+}

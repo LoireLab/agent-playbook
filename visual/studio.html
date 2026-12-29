@@ -1,0 +1,140 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сравнение вариантов</title>
+<style>
+*{box-sizing:border-box}body{margin:3% auto;padding:0 4%;max-width:1320px;font:16px/1.5 'Segoe UI',sans-serif;background:#f8f8f2;color:#173a32}
+h1{font:normal clamp(34px,4.5vw,56px)/1.12 Georgia;letter-spacing:-.04em;margin:12px 0 22px}
+h2{font-size:20px}small{color:#526960}button,select,input,textarea,.pick{font:inherit;color:inherit;background:white;max-width:100%;min-width:0;border:1px solid #bbccc3;border-radius:9px;padding:9px 13px}
+button,.pick{cursor:pointer}button:hover,.pick:hover{border-color:#166354}button[aria-pressed=true],.primary{background:#173a32;color:white}
+.actions,nav{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0}nav{border-bottom:1px solid #cddbd4;padding-bottom:18px}
+#gallery,form,.videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:15px}
+figure{margin:0;border:1px solid #cbd9cf;background:#fff;padding:10px;border-radius:13px}
+canvas,video{display:block;width:100%;border-radius:7px;max-height:430px;object-fit:contain}
+canvas{cursor:zoom-in}textarea{width:100%;min-height:76px}label{display:grid;gap:5px}section{padding-bottom:24px}
+#notice{color:#a23b20}#diff{max-width:860px}figcaption{font-weight:600;padding:6px}#refs article{border:1px solid #cbd9cf;background:white;border-radius:12px;padding:16px;margin:10px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dialog{padding:10px;max-width:94vw;border:0;border-radius:12px}dialog::backdrop{background:#0c2824cf}dialog img{max-width:90vw;max-height:85vh}
+#position{width:100%}#videoNotes{white-space:pre-wrap}#library input{width:100%}
+</style>
+<small>AGENT PLAYBOOK &nbsp; / &nbsp; VISUAL</small><h1>Сравнение вариантов</h1>
+<nav><button aria-pressed="true" data-tab="board">Кадры</button><button aria-pressed="false" data-tab="motion">Движение</button><button aria-pressed="false" data-tab="library">Референсы</button></nav>
+<div id="notice" role="alert"></div>
+<section id="board">
+<p>Загрузите от двух до пяти изображений одного размера. Первый файл станет эталоном. До выбора имена файлов скрыты. Нажмите на кадр, чтобы увеличить.</p>
+<div class="actions"><label class="pick">Выбрать файлы<input hidden id="images" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+<button id="sample">Учебная пара</button><button id="shuffle">Перемешать</button><button id="sheet">Скачать доску PNG</button><button id="baseline">Скачать основу PNG</button></div>
+<div id="gallery"></div>
+<div class="actions"><label>Основа<select id="left"></select></label><label>Сравнить с<select id="right"></select></label><label>Допуск RGBA <input id="tolerance" type="number" style="width:5em" min="0" max="255" value="0"></label><button id="show">Показать разницу</button><button id="saveDiff" hidden>Скачать разницу</button></div>
+<p id="metrics"></p><canvas id="diff" hidden></canvas>
+<h2>Оценка</h2><label>Задача и наблюдение<textarea id="observation" placeholder="Что заметно первым? Что мешает действию? Где это видно?"></textarea></label>
+<div class="actions"><select id="choice" aria-label="Рекомендация"></select><button class="primary" id="verdict">Скачать оценку и соответствие файлов</button></div>
+</section>
+<section id="motion" hidden>
+<p>Один или два ролика. При сравнении используйте одинаковую временную шкалу. Для шага задайте частоту исходника. При переменной частоте шаг приблизительный.</p>
+<input id="videoFiles" type="file" multiple accept="video/mp4,video/webm"><div class="videos"></div>
+<input id="position" aria-label="Позиция" type="range" min="0" max="1" step="0.001" value="0">
+<div class="actions"><button id="play">Пуск / пауза</button><button id="prev">− кадр</button><button id="next">+ кадр</button>
+<label>Кадры/с<input id="fps" type="number" min="1" max="240" value="30"></label><output id="time"></output></div>
+<textarea id="videoText" aria-label="Заметка" placeholder="Контакт, скачок, камера или потеря ориентира"></textarea>
+<div class="actions"><button id="mark">Отметить момент</button><button id="saveMarks">Скачать замечания</button></div><p id="videoNotes"></p>
+</section>
+<section id="library" hidden>
+<p>Храните ссылку и условия использования отдельно от самого материала. Записи остаются в этом браузере. Экспортируйте JSON для передачи и резервной копии.</p>
+<form id="reference">
+<label>Работа<input name="title" required></label><label>Автор<input name="author" required></label><label>Ссылка или источник<input name="source" required></label><label>Лицензия<input name="license" required></label>
+<label>Можно публиковать<select name="publish"><option>Не установлено</option><option>Да</option><option>Нет</option></select></label><label>Решение<select name="decision"><option>Изучаем</option><option>Принято</option><option>Отклонено</option></select></label>
+<label>Что использовали и почему<textarea name="reason" required></textarea></label><button class="primary">Добавить запись</button></form>
+<div class="actions"><button id="exportRefs">Скачать библиотеку</button><label class="pick">Импорт JSON<input hidden id="importRefs" type="file" accept=".json"></label></div>
+<input type="search" id="findRef" placeholder="Поиск по авторам, лицензиям и решениям"><div id="refs"></div>
+</section>
+<dialog><img alt="Кадр крупно"></dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],make=t=>document.createElement(t)
+function error(e){$('#notice').textContent=e.message||String(e)}
+function save(name,data){const a=make('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function zoom(c){c.onclick=()=>{$('dialog img').src=c.toDataURL();$('dialog').showModal()}}
+$('dialog').onclick=()=>$('dialog').close()
+for(const b of all('nav button'))b.onclick=()=>{all('section').forEach(s=>s.hidden=s.id!==b.dataset.tab);all('nav button').forEach(n=>n.setAttribute('aria-pressed',n===b));$('#notice').textContent='';all('video').forEach(v=>v.pause())}
+let entries=[]
+const letter=i=>String.fromCharCode(65+i)
+function canvas(w,h){let c=make('canvas');c.width=w;c.height=h;zoom(c);return c}
+function render(list){
+ if(list.length<2||list.length>5||list.some(x=>x.c.width!==list[0].c.width||x.c.height!==list[0].c.height))return error('Нужно 2–5 кадров одинакового размера.')
+ entries=list;$('#gallery').replaceChildren();$('#notice').textContent='';$('#metrics').textContent='';$('#diff').hidden=$('#saveDiff').hidden=true
+ for(const el of all('#board select'))el.replaceChildren()
+ $('#choice').add(new Option('Нет выбора',''))
+ entries.forEach(({c},i)=>{const f=make('figure'),caption=make('figcaption');caption.textContent=letter(i)+' · '+c.width+' × '+c.height;f.append(c,caption);$('#gallery').append(f)
+ for(const el of all('#board select'))el.add(new Option(letter(i),String(i)))})
+ $('#right').value='1';$('#observation').value=''
+}
+$('#sample').onclick=()=>render([0,1].map(i=>{
+ const c=canvas(580,292),g=c.getContext('2d')
+ g.fillStyle=i?'#e1eddf':'#f5e7d9';g.fillRect(0,0,580,292);g.fillStyle='#153732';g.font='32px Georgia';g.fillText('Заказы за неделю',32,61)
+ g.font='23px Arial';g.fillText('Оплачено   24',32,118);g.fillText('Возврат       2',32,154)
+ g.fillStyle=i?'#155449':'#fff';g.beginPath();g.roundRect(32,197,310,62,10);g.fill()
+ g.fillStyle=i?'#fff':'#163b32';g.fillText(i?'Скачать CSV':'Скачать файл',58,237)
+ return {c,name:'Учебная карточка '+(i+1)}
+}))
+$('#images').onchange=async e=>{
+ try{const files=Array.from(e.target.files);if(files.length<2||files.length>5)throw Error('Выберите 2–5 файлов')
+ const list=[];for(const f of files){const im=await createImageBitmap(f);if(im.width*im.height>16000000)throw Error('Кадр больше 16 Мп')
+ const c=canvas(im.width,im.height);c.getContext('2d').drawImage(im,0,0);im.close();list.push({c,name:f.name})}
+ render(list)}catch(err){error(err)}e.target.value=''
+}
+$('#shuffle').onclick=()=>{if($('#observation').value&&!confirm('Сбросить оценку и перемешать?'))return;const list=[...entries];for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}render(list)}
+function png(c,name){c.toBlob(b=>b?save(name,b):error('Слишком большой холст'))}
+$('#baseline').onclick=()=>png(entries[+$('#left').value].c,'baseline.png')
+$('#sheet').onclick=()=>{
+ const w=Math.min(entries[0].c.width,Math.floor(6000/entries.length)),h=Math.round(w*entries[0].c.height/entries[0].c.width)
+ const c=canvas(w*entries.length,h+44),g=c.getContext('2d');g.fillStyle='#f8f8f2';g.fillRect(0,0,c.width,c.height);g.font='bold 20px Arial';g.fillStyle='#173a32'
+ entries.forEach((x,i)=>{g.drawImage(x.c,i*w,0,w,h);g.fillText(letter(i),i*w+10,h+28)});png(c,'board.png')
+}
+function resetDiff(){$('#diff').hidden=$('#saveDiff').hidden=true;$('#metrics').textContent=''}
+$('#tolerance').oninput=$('#left').onchange=$('#right').onchange=resetDiff
+$('#show').onclick=()=>{
+ const a=entries[+$('#left').value].c,b=entries[+$('#right').value].c,w=a.width,h=a.height
+ if(a===b)return error('Выберите разные кадры')
+ const get=c=>c.getContext('2d').getImageData(0,0,w,h),x=get(a),y=get(b),c=$('#diff')
+ const tol=$('#tolerance').valueAsNumber;if(!Number.isInteger(tol)||tol<0||tol>255)return error('Допуск от 0 до 255')
+ let count=0,peak=0
+ for(let i=0;i<x.data.length;i+=4){
+  let d=0;for(let j=0;j<4;j++)d=Math.max(d,Math.abs(x.data[i+j]-y.data[i+j]))
+  if(d>tol)count++;peak=Math.max(peak,d);x.data.set(d>tol?[Math.min(255,5*d),Math.min(230,d),0,255]:[0,0,0,255],i)
+ }
+ c.width=w;c.height=h;c.getContext('2d').putImageData(x,0,0);zoom(c);c.hidden=$('#saveDiff').hidden=false
+ $('#metrics').textContent='Изменено пикселей: '+count+' из '+w*h+' ('+(count*100/(w*h)).toFixed(2)+'%). Максимальная разница канала RGBA: '+peak+' из 255.'
+}
+$('#saveDiff').onclick=()=>png($('#diff'),'difference.png')
+$('#verdict').onclick=()=>save('visual-review.json',{files:entries.map((x,i)=>[letter(i),x.name]),base:letter(+$('#left').value),candidate:letter(+$('#right').value),choice:$('#choice').selectedOptions[0].textContent,observation:$('#observation').value,tolerance:$('#tolerance').valueAsNumber,difference:$('#metrics').textContent})
+let videos=[],marks=[]
+function sync(t){const s=$('#position');s.value=String(t);$('#time').textContent=Number(s.value).toFixed(3)+' с'}
+function seek(t){sync(t);videos.forEach(v=>{v.pause();v.currentTime=Number($('#position').value)})}
+$('#videoFiles').onchange=e=>{
+ const files=Array.from(e.target.files);if(files.length<1||files.length>2)return error('Выберите один или два ролика')
+ if(marks.length&&!confirm('Сбросить отметки?'))return
+ videos.forEach(v=>{v.pause();URL.revokeObjectURL(v.src)});marks=[];$('#videoNotes').textContent='';$('.videos').replaceChildren()
+ videos=files.map(f=>{const v=make('video');v.src=URL.createObjectURL(f);v.playsInline=true;v.muted=true;v.onloadedmetadata=()=>{if(videos.every(x=>Number.isFinite(x.duration)))$('#position').max=String(Math.min(...videos.map(x=>x.duration)))}
+ v.ontimeupdate=()=>{if(v===videos[0]&&!v.paused){sync(v.currentTime);if(v.currentTime>=Number($('#position').max))videos.forEach(x=>x.pause())}}
+ v.onended=()=>videos.forEach(x=>x.pause());v.onerror=()=>error('Формат видео не поддерживается');$('.videos').append(v);return v});sync(0)
+}
+$('#position').oninput=e=>seek(e.target.value)
+$('#play').onclick=()=>{if(!videos.length)return;const paused=videos[0].paused;videos.forEach(v=>paused?v.play().catch(error):v.pause())}
+function step(dir){if(videos.length&&$('#fps').valueAsNumber>0)seek(videos[0].currentTime+dir/$('#fps').valueAsNumber)}
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1)
+$('#mark').onclick=()=>{if(videos.length&&$('#videoText').value.trim()){marks.push({time:videos[0].currentTime,note:$('#videoText').value});$('#videoNotes').textContent=marks.map(m=>m.time.toFixed(3)+' с — '+m.note).join('\n');$('#videoText').value=''}}
+$('#saveMarks').onclick=()=>save('motion-review.json',marks)
+const storeKey='playbook-visual-references-v1'
+let refs=[]
+try{refs=JSON.parse(localStorage.getItem(storeKey)||'[]')}catch{}
+function refsView(){
+ $('#refs').replaceChildren()
+ for(const row of refs){const text=[row.title,row.author,row.source,row.license,'Публикация: '+row.publish,row.decision,row.reason].join('\n')
+ if(!text.toLowerCase().includes($('#findRef').value.toLowerCase()))continue
+ const article=make('article');article.textContent=text;$('#refs').append(article)}
+}
+function addRefs(values){refs.push(...values);refsView();try{localStorage.setItem(storeKey,JSON.stringify(refs))}catch{error('Сохраните библиотеку в JSON')}}
+$('#reference').onsubmit=e=>{e.preventDefault();addRefs([Object.fromEntries(new FormData(e.target))]);e.target.reset()}
+$('#findRef').oninput=refsView;$('#exportRefs').onclick=()=>save('references.json',refs)
+$('#importRefs').onchange=async e=>{try{const list=JSON.parse(await e.target.files[0].text())
+ if(!Array.isArray(list)||list.some(x=>['title','author','source','license','publish','decision','reason'].some(k=>typeof x[k]!=='string')))throw Error('Неизвестный формат')
+ addRefs(list.filter(x=>!refs.some(y=>JSON.stringify(x)===JSON.stringify(y))))}catch(err){error(err)}}
+refsView();$('#sample').click()
+</script></html>

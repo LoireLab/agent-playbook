@@ -1,0 +1,7 @@
+{
+  "project": "Выгрузка заказов",
+  "failures": [{
+    "ticket": "EXPORT-1",
+    "signature": {"case": "filtered", "status": "FAIL", "reason": "Код возврата 1", "exit": 1}
+  }]
+}
